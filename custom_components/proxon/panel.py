@@ -1,4 +1,4 @@
-"""The "Proxon" page in the sidebar (frontend/proxon-panel.js).
+"""The "Proxon FWT" page in the sidebar (frontend/proxon-fwt-panel.js).
 
 The page draws the unit live from Home Assistant's states: the air paths with
 their temperatures and fans, the T300 hot water tank and every room as a tile,
@@ -30,8 +30,9 @@ from homeassistant.loader import async_get_integration
 from .const import DOMAIN
 from .coordinator import ProxonConfigEntry
 
-PANEL_PATH = "proxon"
-COMPONENT = "proxon-panel"
+# not "proxon"/"proxon-panel": the cloud integration proxon_control uses those, and both may be installed
+PANEL_PATH = "proxon-fwt"
+COMPONENT = "proxon-fwt-panel"
 _FILE = Path(__file__).parent / "frontend" / f"{COMPONENT}.js"
 _URL = f"/proxon_frontend/{COMPONENT}.js"
 _DATA_STATIC = f"{DOMAIN}_panel_static"
@@ -120,7 +121,7 @@ async def async_register(hass: HomeAssistant, entry: ProxonConfigEntry) -> None:
         hass,
         frontend_url_path=PANEL_PATH,
         webcomponent_name=COMPONENT,
-        sidebar_title="Proxon",
+        sidebar_title="Proxon FWT",
         sidebar_icon="mdi:home-thermometer-outline",
         module_url=f"{_URL}?v={version}-{fingerprint}",
         config={**panel_config(hass, entry), "version": version},

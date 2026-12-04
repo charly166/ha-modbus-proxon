@@ -1,5 +1,5 @@
 /*
- * The "Proxon" page in the sidebar (shipped with the "HA Proxon FWT 2.0 Modbus" integration).
+ * The "Proxon FWT" page in the sidebar (shipped with the "HA Proxon FWT 2.0 Modbus" integration).
  *
  * A plain web component without a build step or libraries. panel.py hands over the
  * entity IDs by role (resolved from their unique_ids) and the rooms with their floor;
@@ -179,7 +179,7 @@
     <path d="M0 0 C-3 -5 -2 -10 0 -10 C2 -10 3 -5 0 0Z M0 0 C5 -1 9 2 8 4 C7 6 2 4 0 0Z M0 0 C-2 4 -7 6 -8 4 C-9 2 -5 -1 0 0Z"
       fill="var(--text)" transform="scale(1.05)"/></g></g>`;
 
-  class ProxonPanel extends HTMLElement {
+  class ProxonFwtPanel extends HTMLElement {
     constructor() {
       super();
       this.attachShadow({ mode: "open" });
@@ -715,5 +715,5 @@
     }
   }
 
-  if (!customElements.get("proxon-panel")) customElements.define("proxon-panel", ProxonPanel);
+  if (!customElements.get("proxon-fwt-panel")) customElements.define("proxon-fwt-panel", ProxonFwtPanel);
 })();
