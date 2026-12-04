@@ -42,6 +42,12 @@
     .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; box-sizing: border-box; }
     header { display: flex; align-items: center; gap: 8px; min-height: 56px; }
     header h1 { font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    .intro .left { min-width: 0; }
+    svg.device { flex: none; width: 210px; height: auto; margin: 8px 4px 14px 0; overflow: visible; }
+    svg.device .lbl { font-size: 9px; font-weight: 700; letter-spacing: .08em; fill: var(--muted); }
+    svg.device .disp { font-size: 12px; font-weight: 700; fill: #e9eef4; }
+    @media (max-width: 600px) { svg.device { display: none; } }
     .menu { display: none; }
     :host([narrow]) .menu { display: block; margin-left: -12px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 18px; }
@@ -320,6 +326,7 @@
         <style>${CSS}</style>
         <div class="backdrop"></div>
         <div class="page">
+          <div class="intro"><div class="left">
           <header><ha-menu-button class="menu"></ha-menu-button><h1>Zuhause</h1></header>
           <div class="chips">
             <span class="chip" id="c-out"><span class="k">Außen</span><b>–</b></span>
@@ -328,6 +335,7 @@
             <span class="chip hidden" id="c-boost"><span class="k">Intensivlüftung</span><b>–</b></span>
             <span class="chip hidden" id="c-cool"><span class="k">Kühlung</span><b>freigegeben</b></span>
           </div>
+          </div>${this._device()}</div>
           <div class="grid">
             <div class="card" id="unit">
               <div class="card-head">
@@ -387,6 +395,40 @@
       this._menu.hass = this._hass;
       this._menu.narrow = this._narrow;
       this._wire();
+    }
+
+    _device() {
+      // our own drawing of the installation (no manufacturer images): the FWT unit with its four air ducts
+      // (extract, supply, fresh, exhaust) and the T300 tank beside it, coloured live by their temperatures
+      const duct = (x, id, label) => `
+        <rect x="${x}" y="0" width="18" height="74" fill="#b9c0c8" id="${id}"/>
+        ${[14, 34, 54].map((y) => `<rect x="${x - 1}" y="${y}" width="20" height="3" fill="rgba(0,0,0,.12)"/>`).join("")}
+        <text x="${x + 9}" y="-6" text-anchor="middle" class="lbl">${label}</text>`;
+      return `
+        <svg class="device" viewBox="0 -16 262 196" aria-hidden="true">
+          <defs>
+            <linearGradient id="dvBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#c9cfd6"/></linearGradient>
+            <linearGradient id="dvTank" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#aeb5bd"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#9aa2ab"/></linearGradient>
+            <linearGradient id="dvWater" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" id="dvW0" stop-color="#8a94a0"/><stop offset="1" id="dvW1" stop-color="#8a94a0"/></linearGradient>
+          </defs>
+          <line x1="0" y1="176" x2="262" y2="176" stroke="var(--line)" stroke-width="2"/>
+          ${duct(22, "dv-ab", "AB")}${duct(52, "dv-zu", "ZU")}${duct(82, "dv-fr", "FR")}${duct(112, "dv-fo", "FO")}
+          <rect x="8" y="70" width="140" height="100" rx="12" fill="url(#dvBody)" stroke="rgba(0,0,0,.18)"/>
+          <rect x="18" y="80" width="84" height="54" rx="8" fill="#1d232c"/>
+          <text x="60" y="104" text-anchor="middle" class="disp" id="dv-level">–</text>
+          <text x="60" y="122" text-anchor="middle" class="disp" style="font-size:9px;opacity:.7" id="dv-mode"></text>
+          <circle cx="126" cy="90" r="5" id="dv-led" fill="#8a94a0"/>
+          <text x="140" y="164" text-anchor="end" class="lbl" style="fill:#5d6670">FWT 2.0</text>
+          <rect x="12" y="170" width="8" height="6" fill="#7d858e"/><rect x="136" y="170" width="8" height="6" fill="#7d858e"/>
+          <rect x="176" y="18" width="70" height="152" rx="20" fill="url(#dvTank)" stroke="rgba(0,0,0,.18)"/>
+          <rect x="176" y="18" width="70" height="20" rx="10" fill="#2a313b"/>
+          <rect x="203" y="52" width="16" height="92" rx="8" fill="rgba(0,0,0,.12)"/>
+          <rect x="205" y="54" width="12" height="88" rx="6" fill="url(#dvWater)"/>
+          <text x="211" y="162" text-anchor="middle" class="lbl" style="fill:#5d6670">T300</text>
+        </svg>`;
     }
 
     _schema() {
@@ -489,6 +531,7 @@
       if (!this._built || !this._hass) return;
       this._updateStatus();
       this._updateUnit();
+      this._updateDevice();
       this._updateWater();
       this._updateRooms();
       if (this._sheetOpen) this._updateSheet();
@@ -588,6 +631,22 @@
       hs.classList.toggle("on", !!(all && all.state === "on"));
       hs.disabled = !all || !this._id("heat_all").startsWith("switch.") || all.state === "unavailable";
       hs.title = hs.disabled && all ? "nur mit Modbus-Schreibrecht 2 schaltbar" : "";
+    }
+
+    _updateDevice() {
+      const color = (role) => tempColor(num(this._role(role)));
+      [["#dv-ab", "abluft"], ["#dv-zu", "zuluft"], ["#dv-fr", "frischluft"], ["#dv-fo", "fortluft"]].forEach(([sel, role]) =>
+        this._$(sel).setAttribute("fill", color(role))
+      );
+      const root = this.shadowRoot;
+      root.getElementById("dvW0").setAttribute("stop-color", tempColor(num(this._role("water")), 30, 50));
+      root.getElementById("dvW1").setAttribute("stop-color", tempColor(num(this._role("water_bottom")), 30, 50));
+      const level = num(this._role("level"));
+      this._set("#dv-level", level === null ? "–" : `Stufe ${level}`);
+      const mode = this._role("mode");
+      this._set("#dv-mode", mode ? this._stateText(mode) : "");
+      const fault = num(this._role("stoerung"));
+      this._$("#dv-led").setAttribute("fill", fault ? "var(--bad)" : fault === null ? "#8a94a0" : "var(--ok)");
     }
 
     _updateWater() {
