@@ -24,6 +24,8 @@ from .coordinator import (
     ProxonRuntimeData,
 )
 from .model import ProxonDevice
+from .panel import async_register as _async_register_panel
+from .panel import async_unregister as _async_unregister_panel
 from .tastensperre import writable_at
 from .util import object_id_for, slugify
 from .zones import zones_from_entry_data
@@ -100,6 +102,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _migrate_legacy_entity_ids(hass, entry)
+    await _async_register_panel(hass, entry)
     return True
 
 
@@ -199,4 +202,5 @@ def _read_write_level(coordinator: ProxonDataUpdateCoordinator) -> int | None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:
     """Unload a config entry."""
+    _async_unregister_panel(hass, entry)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
