@@ -122,7 +122,7 @@ async def async_register(hass: HomeAssistant, entry: ProxonConfigEntry) -> None:
         frontend_url_path=PANEL_PATH,
         webcomponent_name=COMPONENT,
         sidebar_title="Proxon FWT",
-        sidebar_icon="mdi:home-thermometer-outline",
+        sidebar_icon="bha:heat-pump",
         module_url=f"{_URL}?v={version}-{fingerprint}",
         config={**panel_config(hass, entry), "version": version},
         require_admin=False,

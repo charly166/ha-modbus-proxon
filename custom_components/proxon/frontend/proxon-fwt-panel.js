@@ -42,12 +42,6 @@
     .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; box-sizing: border-box; }
     header { display: flex; align-items: center; gap: 8px; min-height: 56px; }
     header h1 { font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
-    .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-    .intro .left { min-width: 0; }
-    svg.device { flex: none; width: 210px; height: auto; margin: 8px 4px 14px 0; overflow: visible; }
-    svg.device .lbl { font-size: 9px; font-weight: 700; letter-spacing: .08em; fill: var(--muted); }
-    svg.device .disp { font-size: 12px; font-weight: 700; fill: #e9eef4; }
-    @media (max-width: 600px) { svg.device { display: none; } }
     .menu { display: none; }
     :host([narrow]) .menu { display: block; margin-left: -12px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 18px; }
@@ -79,19 +73,17 @@
     .switch.on { background: var(--ok); }
     .switch.on::after { transform: translateX(18px); }
     .switch[disabled] { cursor: default; opacity: .6; }
-    svg.schema { width: 100%; height: auto; display: block; margin: 4px 0 8px; overflow: visible; }
-    svg text { fill: var(--text); font-family: inherit; }
-    svg .t-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; fill: var(--muted); }
-    svg .t-val { font-size: 26px; font-weight: 700; }
-    svg .t-small { font-size: 11px; fill: var(--muted); }
-    .dash { stroke: var(--duct-dash); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 10; fill: none;
+    svg.schema { width: 100%; height: auto; display: block; margin: 6px 0 10px; overflow: visible; }
+    svg text { font-family: inherit; }
+    svg .t-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; fill: var(--muted); }
+    svg .t-val { font-size: 22px; font-weight: 700; fill: var(--text); }
+    svg .t-dev { fill: #2a313b; }
+    svg .t-disp { fill: #e9eef4; font-weight: 700; }
+    .dash { stroke: rgba(255,255,255,.9); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 12; fill: none;
       animation: flow var(--flow, 1.6s) linear infinite; }
     .still .dash { animation: none; }
-    @keyframes flow { to { stroke-dashoffset: -24; } }
-    .blades { transform-box: fill-box; transform-origin: center; animation: spin var(--spin, 1s) linear infinite; }
-    .blades.stopped { animation: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .dash, .blades { animation: none; } }
+    @keyframes flow { to { stroke-dashoffset: -28; } }
+    @media (prefers-reduced-motion: reduce) { .dash { animation: none; } }
     .pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); font-size: 13px; }
     .pill .k { color: var(--muted); }
@@ -130,25 +122,11 @@
     .ico { width: 36px; height: 36px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
       background: rgba(229,83,61,.16); color: var(--hot); flex: none; --mdc-icon-size: 20px; }
     h2 { font-size: 17px; font-weight: 700; margin: 26px 0 12px; }
-    .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
-    .room { border-radius: 24px; padding: 14px 14px 12px; }
-    .room .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .room .name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .room .icons { display: inline-flex; gap: 2px; color: var(--muted); --mdc-icon-size: 18px; flex: none; }
-    .room .icons button { border: none; background: none; padding: 2px; color: inherit; cursor: pointer; border-radius: 6px; }
-    .room .icons button[disabled] { cursor: default; }
-    .room .icons .ready { color: var(--warm); }
-    .room .icons .heating { color: var(--hot); }
-    .room .icons .locked { color: var(--bad); }
-    .room .icons .hidden { display: none; }
-    .room .ist { font-size: 32px; font-weight: 700; margin: 8px 0 10px; letter-spacing: -.02em; }
-    .room .ist small { font-size: 16px; font-weight: 600; vertical-align: top; margin-left: 1px; }
-    .room .ctl { display: flex; align-items: center; justify-content: space-between; }
-    .room .soll { text-align: center; line-height: 1.1; }
-    .room .soll .k { display: block; font-size: 11px; color: var(--muted); }
-    .room .soll .v { font-size: 15px; font-weight: 700; }
-    .room .soll .v.sent { opacity: .6; }
-    .room.off { opacity: .7; }
+    .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;
+      --ha-card-background: transparent; --ha-card-border-width: 0; --ha-card-box-shadow: none; }
+    .rc { border-radius: 24px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow);
+      background: linear-gradient(180deg, var(--glass-hi), var(--glass) 30%);
+      backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); }
     .unavailable { opacity: .45; }
     .sheet-wrap { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
       background: rgba(0,0,0,.35); padding: 16px; }
@@ -180,10 +158,6 @@
     const a = [91, 155, 213], b = [242, 153, 74];
     return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(",")})`;
   };
-
-  const FAN = `<g><circle r="13" fill="var(--glass-hi)" stroke="var(--line)"/><g class="blades">
-    <path d="M0 0 C-3 -5 -2 -10 0 -10 C2 -10 3 -5 0 0Z M0 0 C5 -1 9 2 8 4 C7 6 2 4 0 0Z M0 0 C-2 4 -7 6 -8 4 C-9 2 -5 -1 0 0Z"
-      fill="var(--text)" transform="scale(1.05)"/></g></g>`;
 
   class ProxonFwtPanel extends HTMLElement {
     constructor() {
@@ -309,24 +283,12 @@
     _build() {
       this._built = true;
       const floors = this._floors();
-      const roomTile = (r) => `
-        <div class="card room" data-room="${r.i}">
-          <div class="top"><span class="name">${esc(r.name)}</span>
-            <span class="icons">
-              <ha-icon class="lock hidden" icon="mdi:lock-outline"></ha-icon>
-              <button class="heat" title="Heizelement"><ha-icon icon="mdi:radiator"></ha-icon></button>
-            </span></div>
-          <div class="ist">–</div>
-          <div class="ctl"><button class="round minus" aria-label="kälter">−</button>
-            <div class="soll"><span class="k">Soll</span><span class="v">–</span></div>
-            <button class="round plus" aria-label="wärmer">+</button></div>
-        </div>`;
+      const roomTile = (r) => `<div class="rc" data-room="${r.i}"></div>`;
 
       this.shadowRoot.innerHTML = `
         <style>${CSS}</style>
         <div class="backdrop"></div>
         <div class="page">
-          <div class="intro"><div class="left">
           <header><ha-menu-button class="menu"></ha-menu-button><h1>Zuhause</h1></header>
           <div class="chips">
             <span class="chip" id="c-out"><span class="k">Außen</span><b>–</b></span>
@@ -335,7 +297,7 @@
             <span class="chip hidden" id="c-boost"><span class="k">Intensivlüftung</span><b>–</b></span>
             <span class="chip hidden" id="c-cool"><span class="k">Kühlung</span><b>freigegeben</b></span>
           </div>
-          </div>${this._device()}</div>
+          </div>
           <div class="grid">
             <div class="card" id="unit">
               <div class="card-head">
@@ -391,80 +353,79 @@
           </div>
         </div>`;
 
+      this._mountRoomCards();
       this._menu = this._$("ha-menu-button");
       this._menu.hass = this._hass;
       this._menu.narrow = this._narrow;
       this._wire();
     }
 
-    _device() {
-      // our own drawing of the installation (no manufacturer images): the FWT unit with its four air ducts
-      // (extract, supply, fresh, exhaust) and the T300 tank beside it, coloured live by their temperatures
-      const duct = (x, id, label) => `
-        <rect x="${x}" y="0" width="18" height="74" fill="#b9c0c8" id="${id}"/>
-        ${[14, 34, 54].map((y) => `<rect x="${x - 1}" y="${y}" width="20" height="3" fill="rgba(0,0,0,.12)"/>`).join("")}
-        <text x="${x + 9}" y="-6" text-anchor="middle" class="lbl">${label}</text>`;
-      return `
-        <svg class="device" viewBox="0 -16 262 196" aria-hidden="true">
-          <defs>
-            <linearGradient id="dvBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#c9cfd6"/></linearGradient>
-            <linearGradient id="dvTank" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#aeb5bd"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#9aa2ab"/></linearGradient>
-            <linearGradient id="dvWater" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" id="dvW0" stop-color="#8a94a0"/><stop offset="1" id="dvW1" stop-color="#8a94a0"/></linearGradient>
-          </defs>
-          <line x1="0" y1="176" x2="262" y2="176" stroke="var(--line)" stroke-width="2"/>
-          ${duct(22, "dv-ab", "AB")}${duct(52, "dv-zu", "ZU")}${duct(82, "dv-fr", "FR")}${duct(112, "dv-fo", "FO")}
-          <rect x="8" y="70" width="140" height="100" rx="12" fill="url(#dvBody)" stroke="rgba(0,0,0,.18)"/>
-          <rect x="18" y="80" width="84" height="54" rx="8" fill="#1d232c"/>
-          <text x="60" y="104" text-anchor="middle" class="disp" id="dv-level">–</text>
-          <text x="60" y="122" text-anchor="middle" class="disp" style="font-size:9px;opacity:.7" id="dv-mode"></text>
-          <circle cx="126" cy="90" r="5" id="dv-led" fill="#8a94a0"/>
-          <text x="140" y="164" text-anchor="end" class="lbl" style="fill:#5d6670">FWT 2.0</text>
-          <rect x="12" y="170" width="8" height="6" fill="#7d858e"/><rect x="136" y="170" width="8" height="6" fill="#7d858e"/>
-          <rect x="176" y="18" width="70" height="152" rx="20" fill="url(#dvTank)" stroke="rgba(0,0,0,.18)"/>
-          <rect x="176" y="18" width="70" height="20" rx="10" fill="#2a313b"/>
-          <rect x="203" y="52" width="16" height="92" rx="8" fill="rgba(0,0,0,.12)"/>
-          <rect x="205" y="54" width="12" height="88" rx="6" fill="url(#dvWater)"/>
-          <text x="211" y="162" text-anchor="middle" class="lbl" style="fill:#5d6670">T300</text>
-        </svg>`;
+    // the room tiles are the integration's own Lovelace card (custom:proxon-room-card, loaded with the integration)
+    _mountRoomCards() {
+      this._cards = [];
+      const mount = () => {
+        this.shadowRoot.querySelectorAll(".rc").forEach((slot) => {
+          const room = this._cfg.rooms[Number(slot.dataset.room)];
+          if (!room.entities.climate) return;
+          const card = document.createElement("proxon-room-card");
+          card.setConfig({ entity: room.entities.climate, name: room.name });
+          card.hass = this._hass;
+          slot.appendChild(card);
+          this._cards.push(card);
+        });
+      };
+      if (customElements.get("proxon-room-card")) mount();
+      else customElements.whenDefined("proxon-room-card").then(mount);
     }
 
     _schema() {
-      // two ducts crossing in the heat exchanger, drawn in the direction the air flows:
-      // A: extract air (house, top left) -> exhaust air (outside, bottom right)
-      // B: fresh air (outside, top right) -> supply air (house, bottom left)
-      const A = "M40 70 H200 C262 70 270 130 300 160 C330 190 338 250 400 250 H560";
-      const B = "M560 70 H400 C338 70 330 130 300 160 C270 190 262 250 200 250 H40";
+      // our own drawing of the installation (no manufacturer images): the FWT unit with its four air ducts on
+      // top and the T300 tank beside it. Ducts and tank are coloured by their live temperatures; the dashes
+      // run in the direction the air flows (extract and fresh air into the unit, supply and exhaust air out).
+      const ducts = [
+        ["ab", "ABLUFT", 95, "in"],
+        ["zu", "ZULUFT", 175, "out"],
+        ["fr", "FRISCHLUFT", 255, "in"],
+        ["fo", "FORTLUFT", 335, "out"],
+      ];
+      const duct = ([id, label, x, dir]) => `
+        <rect x="${x - 18}" y="74" width="36" height="88" fill="#8a94a0" id="d-${id}"/>
+        ${[94, 118, 142].map((y) => `<rect x="${x - 20}" y="${y}" width="40" height="4" fill="rgba(0,0,0,.14)"/>`).join("")}
+        <path class="dash" d="${dir === "in" ? `M${x} 74 V162` : `M${x} 162 V74`}"/>
+        <text x="${x}" y="30" text-anchor="middle" class="t-label">${label}</text>
+        <text x="${x}" y="60" text-anchor="middle" class="t-val" id="t-${id}">–</text>`;
       return `
-        <svg class="schema" viewBox="0 0 600 320" id="schema">
+        <svg class="schema" viewBox="0 0 600 360" id="schema">
           <defs>
-            <linearGradient id="gA" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="560" y2="0">
-              <stop offset="0" id="gA0"/><stop offset="1" id="gA1"/></linearGradient>
-            <linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="560" y1="0" x2="40" y2="0">
-              <stop offset="0" id="gB0"/><stop offset="1" id="gB1"/></linearGradient>
+            <linearGradient id="dvBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#c3cad2"/></linearGradient>
+            <linearGradient id="dvTank" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#a9b1ba"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#959ea8"/></linearGradient>
+            <linearGradient id="dvWater" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" id="dvW0" stop-color="#8a94a0"/><stop offset="1" id="dvW1" stop-color="#8a94a0"/></linearGradient>
           </defs>
-          <rect x="215" y="62" width="170" height="196" rx="26" fill="var(--hx)" stroke="var(--line)"/>
-          <path d="${A}" stroke="url(#gA)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
-          <path d="${B}" stroke="url(#gB)" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
-          <g id="dashes"><path class="dash" d="${A}" id="dA"/><path class="dash" d="${B}" id="dB"/></g>
-          <rect x="286" y="146" width="28" height="28" rx="5" transform="rotate(45 300 160)" fill="var(--glass-hi)" stroke="var(--line)"/>
-          <text x="300" y="196" text-anchor="middle" class="t-small">Wärmetauscher</text>
-          <rect id="hp" x="226" y="236" width="18" height="28" rx="5" fill="#8a94a0"/>
-          <text x="235" y="282" text-anchor="middle" class="t-small" id="hp-t">Wärmepumpe</text>
-          <g transform="translate(110 250)" id="fan-zu">${FAN}</g>
-          <g transform="translate(490 250)" id="fan-ab">${FAN}</g>
-          <text x="110" y="226" text-anchor="middle" class="t-small" id="rpm-zu">–</text>
-          <text x="490" y="226" text-anchor="middle" class="t-small" id="rpm-ab">–</text>
-          <text x="40" y="26" class="t-label">ABLUFT</text><text x="40" y="54" class="t-val" id="t-abluft">–</text>
-          <text x="560" y="26" text-anchor="end" class="t-label">FRISCHLUFT</text>
-          <text x="560" y="54" text-anchor="end" class="t-val" id="t-frisch">–</text>
-          <text x="40" y="288" class="t-label">ZULUFT</text><text x="40" y="314" class="t-val" id="t-zuluft">–</text>
-          <text x="560" y="288" text-anchor="end" class="t-label">FORTLUFT</text>
-          <text x="560" y="314" text-anchor="end" class="t-val" id="t-fort">–</text>
-          <text x="40" y="164" class="t-label">HAUS</text>
-          <text x="560" y="164" text-anchor="end" class="t-label">AUSSEN</text>
+          <line x1="20" y1="352" x2="580" y2="352" stroke="var(--line)" stroke-width="2"/>
+          ${ducts.map(duct).join("")}
+          <rect x="40" y="160" width="350" height="186" rx="18" fill="url(#dvBody)" stroke="rgba(0,0,0,.18)"/>
+          <rect x="58" y="178" width="186" height="104" rx="12" fill="#1d232c"/>
+          <text x="151" y="222" text-anchor="middle" class="t-disp" style="font-size:24px" id="dv-level">–</text>
+          <text x="151" y="250" text-anchor="middle" class="t-disp" style="font-size:12px;opacity:.75" id="dv-mode"></text>
+          <circle cx="366" cy="184" r="7" id="dv-led" fill="#8a94a0"/>
+          <rect x="262" y="206" width="16" height="26" rx="4" id="hp" fill="#8a94a0"/>
+          <text x="286" y="224" class="t-dev" style="font-size:12px;font-weight:600" id="hp-t">Wärmepumpe</text>
+          <text x="262" y="258" class="t-dev" style="font-size:11px" id="rpm-zu"></text>
+          <text x="262" y="276" class="t-dev" style="font-size:11px" id="rpm-ab"></text>
+          <text x="374" y="334" text-anchor="end" class="t-dev" style="font-size:11px;font-weight:700;letter-spacing:.08em">FWT 2.0</text>
+          <rect x="48" y="344" width="14" height="8" fill="#7d858e"/><rect x="368" y="344" width="14" height="8" fill="#7d858e"/>
+          <rect x="440" y="70" width="120" height="276" rx="34" fill="url(#dvTank)" stroke="rgba(0,0,0,.18)"/>
+          <rect x="440" y="70" width="120" height="30" rx="15" fill="#2a313b"/>
+          <rect x="486" y="128" width="28" height="170" rx="14" fill="rgba(0,0,0,.12)"/>
+          <rect x="489" y="131" width="22" height="164" rx="11" fill="url(#dvWater)"/>
+          <text x="500" y="122" text-anchor="middle" class="t-dev" style="font-size:12px;font-weight:700" id="dv-wmid">–</text>
+          <text x="500" y="316" text-anchor="middle" class="t-dev" style="font-size:12px;font-weight:700" id="dv-wbot">–</text>
+          <text x="500" y="336" text-anchor="middle" class="t-dev" style="font-size:11px;font-weight:700;letter-spacing:.08em">T300</text>
+          <text x="500" y="30" text-anchor="middle" class="t-label">WARMWASSER</text>
+          <text x="500" y="60" text-anchor="middle" class="t-val" id="t-w">–</text>
         </svg>`;
     }
 
@@ -495,25 +456,6 @@
       };
       root.getElementById("w-minus").addEventListener("click", () => water(-1));
       root.getElementById("w-plus").addEventListener("click", () => water(1));
-
-      root.querySelectorAll(".room").forEach((tile) => {
-        const room = this._cfg.rooms[Number(tile.dataset.room)];
-        const step = (delta) => {
-          const id = room.entities.climate;
-          const s = this._st(id);
-          if (!s) return;
-          const a = s.attributes;
-          const target = a.temperature ?? null;
-          this._step(`room${tile.dataset.room}`, target, delta * (a.target_temp_step || 1), a.min_temp, a.max_temp, (v) =>
-            this._call("climate", "set_temperature", { entity_id: id, temperature: v })
-          );
-        };
-        tile.querySelector(".minus").addEventListener("click", () => step(-1));
-        tile.querySelector(".plus").addEventListener("click", () => step(1));
-        tile.querySelector(".heat").addEventListener("click", () => {
-          if (room.entities.heat) this._call("switch", "toggle", { entity_id: room.entities.heat });
-        });
-      });
     }
 
     _openSheet() {
@@ -531,7 +473,6 @@
       if (!this._built || !this._hass) return;
       this._updateStatus();
       this._updateUnit();
-      this._updateDevice();
       this._updateWater();
       this._updateRooms();
       if (this._sheetOpen) this._updateSheet();
@@ -560,33 +501,20 @@
 
     _updateUnit() {
       const t = {
-        abluft: num(this._role("abluft")),
-        zuluft: num(this._role("zuluft")),
-        frisch: num(this._role("frischluft")),
-        fort: num(this._role("fortluft")),
+        ab: num(this._role("abluft")),
+        zu: num(this._role("zuluft")),
+        fr: num(this._role("frischluft")),
+        fo: num(this._role("fortluft")),
       };
-      const root = this.shadowRoot;
-      this._set("#t-abluft", this._deg(t.abluft));
-      this._set("#t-zuluft", this._deg(t.zuluft));
-      this._set("#t-frisch", this._deg(t.frisch));
-      this._set("#t-fort", this._deg(t.fort));
-      root.getElementById("gA0").setAttribute("stop-color", tempColor(t.abluft));
-      root.getElementById("gA1").setAttribute("stop-color", tempColor(t.fort));
-      root.getElementById("gB0").setAttribute("stop-color", tempColor(t.frisch));
-      root.getElementById("gB1").setAttribute("stop-color", tempColor(t.zuluft));
+      Object.entries(t).forEach(([id, value]) => {
+        this._set(`#t-${id}`, this._deg(value));
+        this._$(`#d-${id}`).setAttribute("fill", tempColor(value));
+      });
 
       const rpmZu = num(this._role("fan_zu"));
       const rpmAb = num(this._role("fan_ab"));
-      this._set("#rpm-zu", rpmZu === null ? "" : `${this._fmt(rpmZu, 0)} U/min`);
-      this._set("#rpm-ab", rpmAb === null ? "" : `${this._fmt(rpmAb, 0)} U/min`);
-      [
-        ["#fan-zu .blades", rpmZu],
-        ["#fan-ab .blades", rpmAb],
-      ].forEach(([sel, rpm]) => {
-        const el = this._$(sel);
-        el.classList.toggle("stopped", !rpm);
-        if (rpm) el.style.setProperty("--spin", `${Math.max(0.25, 900 / rpm).toFixed(2)}s`);
-      });
+      this._set("#rpm-zu", rpmZu === null ? "" : `Zuluftlüfter ${this._fmt(rpmZu, 0)} U/min`);
+      this._set("#rpm-ab", rpmAb === null ? "" : `Abluftlüfter ${this._fmt(rpmAb, 0)} U/min`);
       const rpm = Math.max(rpmZu || 0, rpmAb || 0);
       const schema = this._$("#schema");
       schema.classList.toggle("still", !rpm);
@@ -595,16 +523,30 @@
       const komp = num(this._role("komp_rpm"));
       const vier = this._role("vierwege");
       const cooling = vier && vier.state === "kuehlen";
-      const hp = this._$("#hp");
-      hp.setAttribute("fill", komp ? (cooling ? "var(--cool)" : "var(--warm)") : "#8a94a0");
+      this._$("#hp").setAttribute("fill", komp ? (cooling ? "var(--cool)" : "var(--warm)") : "#8a94a0");
       this._set("#hp-t", komp ? (cooling ? "Wärmepumpe kühlt" : "Wärmepumpe heizt") : "Wärmepumpe aus");
       this._set("#p-comp b", komp ? `${this._fmt(komp, 0)} U/min` : "aus");
 
+      const level = num(this._role("level"));
+      this._set("#dv-level", level === null ? "–" : `Stufe ${level}`);
+      const mode = this._role("mode");
+      this._set("#dv-mode", mode ? this._stateText(mode) : "");
+      const fault = num(this._role("stoerung"));
+      this._$("#dv-led").setAttribute("fill", fault ? "var(--bad)" : fault === null ? "#8a94a0" : "var(--ok)");
+
+      const mid = num(this._role("water"));
+      const bot = num(this._role("water_bottom"));
+      this._set("#t-w", this._deg(mid));
+      this._set("#dv-wmid", this._deg(mid));
+      this._set("#dv-wbot", this._deg(bot));
+      this.shadowRoot.getElementById("dvW0").setAttribute("stop-color", tempColor(mid, 30, 50));
+      this.shadowRoot.getElementById("dvW1").setAttribute("stop-color", tempColor(bot, 30, 50));
+
       // heat recovery from the extract air: share of the indoor/outdoor difference it gives up
-      const wrgOk = t.abluft !== null && t.frisch !== null && t.fort !== null && t.abluft - t.frisch >= 3;
+      const wrgOk = t.ab !== null && t.fr !== null && t.fo !== null && t.ab - t.fr >= 3;
       this._$("#p-wrg").classList.toggle("hidden", !wrgOk);
       if (wrgOk) {
-        const eta = Math.min(Math.max((t.abluft - t.fort) / (t.abluft - t.frisch), 0), 1);
+        const eta = Math.min(Math.max((t.ab - t.fo) / (t.ab - t.fr), 0), 1);
         this._set("#p-wrg b", `${Math.round(eta * 100)} %`);
       }
       const hum = num(this._role("humidity"));
@@ -614,7 +556,6 @@
       this._$("#p-co2").classList.toggle("hidden", !co2);
       if (co2) this._set("#p-co2 b", `${this._fmt(co2, 0)} ppm`);
 
-      const level = num(this._role("level"));
       this._set("#u-level", level === null ? "antippen zum Einstellen" : `Stufe ${level} · antippen zum Einstellen`);
       const boost = this._role("boost");
       const sw = this._$("#u-boost");
@@ -631,22 +572,6 @@
       hs.classList.toggle("on", !!(all && all.state === "on"));
       hs.disabled = !all || !this._id("heat_all").startsWith("switch.") || all.state === "unavailable";
       hs.title = hs.disabled && all ? "nur mit Modbus-Schreibrecht 2 schaltbar" : "";
-    }
-
-    _updateDevice() {
-      const color = (role) => tempColor(num(this._role(role)));
-      [["#dv-ab", "abluft"], ["#dv-zu", "zuluft"], ["#dv-fr", "frischluft"], ["#dv-fo", "fortluft"]].forEach(([sel, role]) =>
-        this._$(sel).setAttribute("fill", color(role))
-      );
-      const root = this.shadowRoot;
-      root.getElementById("dvW0").setAttribute("stop-color", tempColor(num(this._role("water")), 30, 50));
-      root.getElementById("dvW1").setAttribute("stop-color", tempColor(num(this._role("water_bottom")), 30, 50));
-      const level = num(this._role("level"));
-      this._set("#dv-level", level === null ? "–" : `Stufe ${level}`);
-      const mode = this._role("mode");
-      this._set("#dv-mode", mode ? this._stateText(mode) : "");
-      const fault = num(this._role("stoerung"));
-      this._$("#dv-led").setAttribute("fill", fault ? "var(--bad)" : fault === null ? "#8a94a0" : "var(--ok)");
     }
 
     _updateWater() {
@@ -688,49 +613,8 @@
     }
 
     _updateRooms() {
-      this.shadowRoot.querySelectorAll(".room").forEach((tile) => {
-        const idx = tile.dataset.room;
-        const room = this._cfg.rooms[Number(idx)];
-        const c = this._st(room.entities.climate);
-        const unavailable = !c || c.state === "unavailable";
-        tile.classList.toggle("unavailable", unavailable);
-        tile.classList.toggle("off", !!c && c.state === "off");
-        const a = (c && c.attributes) || {};
-        const ist = a.current_temperature ?? null;
-        const istEl = tile.querySelector(".ist");
-        const istHtml = ist === null ? "–" : `${esc(this._fmt(ist))}<small>°</small>`;
-        if (istEl.innerHTML !== istHtml) istEl.innerHTML = istHtml;
-
-        const step = a.target_temp_step || 1;
-        const p = this._pendingValue(`room${idx}`, a.temperature ?? null);
-        const v = tile.querySelector(".soll .v");
-        const txt = p.value === null ? "–" : this._deg(p.value, step < 1 ? 1 : 0);
-        if (v.textContent !== txt) v.textContent = txt;
-        v.classList.toggle("sent", p.sent);
-        tile.querySelector(".minus").disabled = unavailable || p.value === null || p.value <= (a.min_temp ?? -Infinity);
-        tile.querySelector(".plus").disabled = unavailable || p.value === null || p.value >= (a.max_temp ?? Infinity);
-
-        const heat = this._st(room.entities.heat);
-        const status = this._st(room.entities.heat_status);
-        const btn = tile.querySelector(".heat");
-        btn.classList.toggle("ready", !!heat && heat.state === "on");
-        btn.classList.toggle("heating", !!status && status.state === "on");
-        btn.disabled = !heat || heat.state === "unavailable";
-        btn.title = !heat
-          ? "kein Heizelement"
-          : status && status.state === "on"
-            ? "Heizelement heizt – antippen zum Sperren"
-            : heat.state === "on"
-              ? "Heizelement freigegeben – antippen zum Sperren"
-              : "Heizelement gesperrt – antippen zum Freigeben";
-
-        const lock = this._st(room.entities.lock);
-        const lockEl = tile.querySelector(".lock");
-        lockEl.classList.toggle("hidden", !lock);
-        const locked = !!lock && lock.state === "on";
-        lockEl.classList.toggle("locked", locked);
-        lockEl.setAttribute("icon", locked ? "mdi:lock" : "mdi:lock-open-variant-outline");
-        lockEl.title = locked ? "Bedienteil gesperrt" : "Bedienteil frei";
+      (this._cards || []).forEach((card) => {
+        card.hass = this._hass;
       });
     }
 
