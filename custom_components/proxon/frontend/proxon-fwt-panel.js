@@ -73,7 +73,7 @@
     .switch.on { background: var(--ok); }
     .switch.on::after { transform: translateX(18px); }
     .switch[disabled] { cursor: default; opacity: .6; }
-    svg.schema { width: 100%; height: auto; display: block; margin: 6px 0 10px; overflow: visible; }
+    svg.schema { width: 100%; max-width: 620px; height: auto; display: block; margin: 6px auto 10px; overflow: visible; }
     svg text { font-family: inherit; }
     svg .t-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; fill: var(--muted); }
     svg .t-val { font-size: 22px; font-weight: 700; fill: var(--text); }
@@ -93,14 +93,7 @@
       font-weight: 600; background: rgba(242,153,74,.18); color: var(--text); }
     .badge.hidden { display: none; }
     .water { display: flex; gap: 24px; align-items: center; margin: 16px 0 12px; }
-    .tank { position: relative; flex: none; width: 104px; height: 236px; border-radius: 52px; overflow: hidden;
-      border: 1px solid var(--line); box-shadow: inset 0 0 0 4px rgba(255,255,255,.08), var(--shadow);
-      color: #fff; font-size: 11px; text-align: center; }
-    .tank .fill { position: absolute; inset: 0; }
-    .tank .cap { position: absolute; top: 14px; left: 0; right: 0; font-weight: 700; font-size: 10px; opacity: .85; }
-    .tank .m { position: absolute; top: 44%; left: 0; right: 0; }
-    .tank .u { position: absolute; bottom: 16%; left: 0; right: 0; }
-    .tank b { display: block; font-size: 12px; }
+    svg.tank { flex: none; width: 112px; height: auto; }
     .facts { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
     .big { font-size: 30px; font-weight: 700; letter-spacing: -.01em; line-height: 1.1; }
     .facts .sub { margin-top: 2px; font-size: 13px; }
@@ -317,9 +310,7 @@
               <div class="card-head"><div class="label">Warmwasser</div>
                 <span class="badge hidden" id="w-badge"><ha-icon icon="mdi:fire" style="--mdc-icon-size:14px"></ha-icon><span>–</span></span></div>
               <div class="water">
-                <div class="tank"><div class="fill" id="w-fill"></div>
-                  <div class="cap">${TANK_LITERS} l</div>
-                  <div class="m">Mitte<b id="w-mid">–</b></div><div class="u">Unten<b id="w-bot">–</b></div></div>
+                ${this._tank()}
                 <div class="facts">
                   <div><div class="big" id="w-liters">–</div><div class="sub" id="w-liters-sub">warm genug zum Duschen</div></div>
                   <div><div class="big" id="w-minutes">–</div><div class="sub">Duschen bei ${SHOWER_TEMP} °C (geschätzt)</div></div>
@@ -379,8 +370,8 @@
     }
 
     _schema() {
-      // our own drawing of the installation (no manufacturer images): the FWT unit with its four air ducts on
-      // top and the T300 tank beside it. Ducts and tank are coloured by their live temperatures; the dashes
+      // our own drawing of the FWT unit (no manufacturer images) with its four air ducts on top, coloured by
+      // their live temperatures (the T300 is drawn in the hot water card, see _tank); the dashes
       // run in the direction the air flows (extract and fresh air into the unit, supply and exhaust air out).
       const ducts = [
         ["ab", "ABLUFT", 95, "in"],
@@ -395,16 +386,12 @@
         <text x="${x}" y="30" text-anchor="middle" class="t-label">${label}</text>
         <text x="${x}" y="60" text-anchor="middle" class="t-val" id="t-${id}">–</text>`;
       return `
-        <svg class="schema" viewBox="0 0 600 360" id="schema">
+        <svg class="schema" viewBox="20 0 390 360" id="schema">
           <defs>
             <linearGradient id="dvBody" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#c3cad2"/></linearGradient>
-            <linearGradient id="dvTank" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#a9b1ba"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#959ea8"/></linearGradient>
-            <linearGradient id="dvWater" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" id="dvW0" stop-color="#8a94a0"/><stop offset="1" id="dvW1" stop-color="#8a94a0"/></linearGradient>
           </defs>
-          <line x1="20" y1="352" x2="580" y2="352" stroke="var(--line)" stroke-width="2"/>
+          <line x1="20" y1="352" x2="410" y2="352" stroke="var(--line)" stroke-width="2"/>
           ${ducts.map(duct).join("")}
           <rect x="40" y="160" width="350" height="186" rx="18" fill="url(#dvBody)" stroke="rgba(0,0,0,.18)"/>
           <rect x="58" y="178" width="186" height="104" rx="12" fill="#1d232c"/>
@@ -417,15 +404,27 @@
           <text x="262" y="276" class="t-dev" style="font-size:11px" id="rpm-ab"></text>
           <text x="374" y="334" text-anchor="end" class="t-dev" style="font-size:11px;font-weight:700;letter-spacing:.08em">FWT 2.0</text>
           <rect x="48" y="344" width="14" height="8" fill="#7d858e"/><rect x="368" y="344" width="14" height="8" fill="#7d858e"/>
-          <rect x="440" y="70" width="120" height="276" rx="34" fill="url(#dvTank)" stroke="rgba(0,0,0,.18)"/>
-          <rect x="440" y="70" width="120" height="30" rx="15" fill="#2a313b"/>
-          <rect x="486" y="128" width="28" height="170" rx="14" fill="rgba(0,0,0,.12)"/>
-          <rect x="489" y="131" width="22" height="164" rx="11" fill="url(#dvWater)"/>
-          <text x="500" y="122" text-anchor="middle" class="t-dev" style="font-size:12px;font-weight:700" id="dv-wmid">–</text>
-          <text x="500" y="316" text-anchor="middle" class="t-dev" style="font-size:12px;font-weight:700" id="dv-wbot">–</text>
-          <text x="500" y="336" text-anchor="middle" class="t-dev" style="font-size:11px;font-weight:700;letter-spacing:.08em">T300</text>
-          <text x="500" y="30" text-anchor="middle" class="t-label">WARMWASSER</text>
-          <text x="500" y="60" text-anchor="middle" class="t-val" id="t-w">–</text>
+        </svg>`;
+    }
+
+    _tank() {
+      // the T300 tank: water column coloured from the middle to the bottom sensor's temperature
+      return `
+        <svg class="tank" viewBox="0 0 120 290" aria-hidden="true">
+          <defs>
+            <linearGradient id="tkBody" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#a9b1ba"/><stop offset=".45" stop-color="#eef1f4"/><stop offset="1" stop-color="#959ea8"/></linearGradient>
+            <linearGradient id="tkWater" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" id="tkW0" stop-color="#8a94a0"/><stop offset="1" id="tkW1" stop-color="#8a94a0"/></linearGradient>
+          </defs>
+          <rect x="2" y="2" width="116" height="280" rx="34" fill="url(#tkBody)" stroke="rgba(0,0,0,.18)"/>
+          <rect x="2" y="2" width="116" height="30" rx="15" fill="#2a313b"/>
+          <text x="60" y="22" text-anchor="middle" class="t-disp" style="font-size:10px">${TANK_LITERS} l</text>
+          <text x="60" y="56" text-anchor="middle" class="t-dev" style="font-size:13px;font-weight:700" id="w-mid">–</text>
+          <rect x="46" y="64" width="28" height="170" rx="14" fill="rgba(0,0,0,.12)"/>
+          <rect x="49" y="67" width="22" height="164" rx="11" fill="url(#tkWater)"/>
+          <text x="60" y="254" text-anchor="middle" class="t-dev" style="font-size:13px;font-weight:700" id="w-bot">–</text>
+          <text x="60" y="272" text-anchor="middle" class="t-dev" style="font-size:10px;font-weight:700;letter-spacing:.08em">T300</text>
         </svg>`;
     }
 
@@ -534,14 +533,6 @@
       const fault = num(this._role("stoerung"));
       this._$("#dv-led").setAttribute("fill", fault ? "var(--bad)" : fault === null ? "#8a94a0" : "var(--ok)");
 
-      const mid = num(this._role("water"));
-      const bot = num(this._role("water_bottom"));
-      this._set("#t-w", this._deg(mid));
-      this._set("#dv-wmid", this._deg(mid));
-      this._set("#dv-wbot", this._deg(bot));
-      this.shadowRoot.getElementById("dvW0").setAttribute("stop-color", tempColor(mid, 30, 50));
-      this.shadowRoot.getElementById("dvW1").setAttribute("stop-color", tempColor(bot, 30, 50));
-
       // heat recovery from the extract air: share of the indoor/outdoor difference it gives up
       const wrgOk = t.ab !== null && t.fr !== null && t.fo !== null && t.ab - t.fr >= 3;
       this._$("#p-wrg").classList.toggle("hidden", !wrgOk);
@@ -580,7 +571,8 @@
       this._set("#w-mid", this._deg(mid));
       this._set("#w-bot", this._deg(bot));
       this._set("#w-temp", this._deg(mid));
-      this._$("#w-fill").style.background = `linear-gradient(180deg, ${tempColor(mid, 30, 50)}, ${tempColor(bot, 30, 50)})`;
+      this.shadowRoot.getElementById("tkW0").setAttribute("stop-color", tempColor(mid, 30, 50));
+      this.shadowRoot.getElementById("tkW1").setAttribute("stop-color", tempColor(bot, 30, 50));
       // estimate: the upper and lower half of the tank at their sensor's temperature; a half warm enough
       // for a shower counts with the amount of shower water it gives when mixed with cold water
       const halves = [mid, bot];
