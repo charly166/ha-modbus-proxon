@@ -482,16 +482,20 @@
       // the heat exchanger and leave at the bottom, each after its coil of the heat pump. Every path is drawn in the
       // direction the air flows, so the dashes run the right way. Parts with data-topic open their detail sheet.
       const paths = {
-        ab: "M100 48 V186 C100 220 140 210 180 230",
-        fr: "M340 48 V186 C340 220 300 210 260 230",
-        hxab: "M180 230 L260 270",
-        hxfr: "M260 230 L180 270",
-        fo: "M260 270 C300 290 340 282 340 318 V468",
-        zu: "M180 270 C140 290 100 282 100 318 V468",
+        ab: "M100 48 V186 C100 214 130 205 160 220 L190 235",
+        fr: "M340 48 V186 C340 214 310 205 280 220 L250 235",
+        hxab: "M150 215 L290 285",
+        hxfr: "M290 215 L150 285",
+        fo: "M250 265 L280 280 C310 295 340 286 340 318 V468",
+        zu: "M190 265 L160 280 C130 295 100 286 100 318 V376",
+        zu2: "M100 376 V468",
       };
+      const streams = [
+        "M100 48 V186 C100 214 130 205 160 220 L280 280 C310 295 340 286 340 318 V468",
+        "M340 48 V186 C340 214 310 205 280 220 L160 280 C130 295 100 286 100 318 V468",
+      ];
       const duct = (id) => `
-        <path d="${paths[id]}" fill="none" stroke="#8a94a0" stroke-width="24" id="d-${id}"/>
-        <path class="dash" d="${paths[id]}"/>`;
+        <path d="${paths[id]}" fill="none" stroke="#8a94a0" stroke-width="24" id="d-${id}"/>`;
       const air = (id, topic, label, x, y) => `
         <g class="hit" data-topic="${topic}" tabindex="0" role="button" aria-label="${label}">
           <text x="${x}" y="${y}" text-anchor="middle" class="t-label">${label}</text>
@@ -501,7 +505,7 @@
         <g class="hit" data-topic="filter" tabindex="0" role="button" aria-label="Filter">
           <rect x="${x - 20}" y="92" width="40" height="16" rx="4" fill="#3a434f" stroke="#aab4c0"/>
           <path d="M${x - 14} 106 l8 -12 M${x - 4} 106 l8 -12 M${x + 6} 106 l8 -12" stroke="#aab4c0" stroke-width="1.5" id="fl-${x}"/>
-          <text x="${x + (x < 220 ? 26 : -26)}" y="104" text-anchor="${x < 220 ? "start" : "end"}" class="t-in">Filter</text>
+          <text x="${x + (x < 220 ? -26 : 26)}" y="104" text-anchor="${x < 220 ? "end" : "start"}" class="t-in">Filter</text>
         </g>`;
       const fan = (id, x) => `
         <g class="hit" data-topic="fan_${id}" tabindex="0" role="button" aria-label="Ventilator">
@@ -527,28 +531,33 @@
               <stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#c3cad2"/></linearGradient>
             ${["ab", "fr"]
               .map(
-                (id) => `<linearGradient id="g-${id}" gradientUnits="userSpaceOnUse" x1="${id === "ab" ? 180 : 260}" y1="0" x2="${id === "ab" ? 260 : 180}" y2="0">
+                (id) => `<linearGradient id="g-${id}" gradientUnits="userSpaceOnUse" x1="${id === "ab" ? 177 : 263}" y1="0" x2="${id === "ab" ? 263 : 177}" y2="0">
               <stop offset="0" id="g-${id}0" stop-color="#8a94a0"/><stop offset="1" id="g-${id}1" stop-color="#8a94a0"/></linearGradient>`
               )
               .join("")}
+            <clipPath id="hxClip"><polygon points="220,188 286,250 220,312 154,250"/></clipPath>
           </defs>
           <rect x="24" y="60" width="392" height="400" rx="24" fill="url(#dvBody)" stroke="rgba(0,0,0,.18)"/>
           <rect x="34" y="70" width="372" height="372" rx="16" fill="#1d232c"/>
           <path d="M116 402 V420 H202 M238 420 H324 V402" fill="none" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 4"/>
-          ${["ab", "fr", "fo", "zu"].map(duct).join("")}
+          ${["ab", "fr", "fo", "zu", "zu2"].map(duct).join("")}
           <g class="hit" data-topic="hx" tabindex="0" role="button" aria-label="Wärmetauscher">
-            <polygon points="220,188 286,250 220,312 154,250" fill="rgba(255,255,255,.06)" stroke="#aab4c0" stroke-width="1.5"/>
-            ${["hxfr", "hxab"]
-              .map((id) => `<path d="${paths[id]}" fill="none" stroke="url(#g-${id.slice(2)})" stroke-width="22" stroke-opacity=".9"/><path class="dash" d="${paths[id]}"/>`)
-              .join("")}
+            <polygon points="220,188 286,250 220,312 154,250" fill="#2a313b"/>
+            <g clip-path="url(#hxClip)">
+              ${["hxfr", "hxab"]
+                .map((id) => `<path d="${paths[id]}" fill="none" stroke="url(#g-${id.slice(2)})" stroke-width="24"/>`)
+                .join("")}
+            </g>
+            <polygon points="220,188 286,250 220,312 154,250" fill="none" stroke="#aab4c0" stroke-width="1.5"/>
             <text x="220" y="334" text-anchor="middle" class="t-inv">Wärmetauscher</text>
             <text x="220" y="350" text-anchor="middle" class="t-in" id="hx-eta"></text>
           </g>
+          <g style="pointer-events:none">${streams.map((d) => `<path class="dash" d="${d}"/>`).join("")}</g>
           ${filter(100)}${filter(340)}
           ${fan("ab", 100)}${fan("zu", 340)}
           <g class="hit" data-topic="unit" tabindex="0" role="button" aria-label="Lüftung einstellen">
-            <rect x="165" y="80" width="110" height="52" rx="10" fill="#0e1116" stroke="#aab4c0"/>
-            <circle cx="263" cy="91" r="4" id="dv-led" fill="#8a94a0"/>
+            <rect x="143" y="80" width="154" height="52" rx="10" fill="#0e1116" stroke="#aab4c0"/>
+            <circle cx="285" cy="91" r="4" id="dv-led" fill="#8a94a0"/>
             <text x="220" y="105" text-anchor="middle" class="t-disp" style="font-size:17px" id="dv-level">–</text>
             <text x="220" y="123" text-anchor="middle" class="t-in" id="dv-mode"></text>
           </g>
@@ -776,6 +785,8 @@
       grad("g-ab1", t.fo);
       grad("g-fr0", t.fr);
       grad("g-fr1", mid ?? t.zu);
+      this._$("#d-zu").setAttribute("stroke", tempColor(mid ?? t.zu));
+      this._$("#d-zu2").setAttribute("stroke", tempColor(t.zu));
 
       const komp = num(this._role("komp_rpm"));
       const vier = this._role("vierwege");
