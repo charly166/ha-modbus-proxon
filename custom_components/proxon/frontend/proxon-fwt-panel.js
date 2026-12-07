@@ -17,6 +17,7 @@
   const SHOWER_FLOW = 8; // l/min
   const COLD_WATER = 10; // °C mixed in at the shower
 
+  const TABS = [["home", "Zuhause"], ["energy", "Energie"]];
   const VENT_CONTROLS = [["level", "Lüftungsstufe"], ["mode", "Betriebsart"], ["boost", "Intensivlüftung"]];
   const AIR_VALUES = [["abluft", "Abluft"], ["frischluft", "Frischluft"], ["t12", "Vor dem Verflüssiger (T12)"], ["zuluft", "Zuluft"], ["fortluft", "Fortluft"]];
 
@@ -233,6 +234,12 @@
     .ctl .k { font-size: 14px; }
     .hidden { display: none !important; }
     svg.tank { cursor: pointer; }
+    header h1 { flex: 1; }
+    .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--btn); }
+    .tabs button { border: none; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600;
+      padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+    .tabs button.on { background: var(--glass-hi); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+    [hidden] { display: none !important; }
     footer { margin-top: 28px; text-align: center; font-size: 11px; color: var(--muted); }
   `;
 
@@ -383,7 +390,9 @@
         <style>${CSS}</style>
         <div class="backdrop"></div>
         <div class="page">
-          <header><ha-menu-button class="menu"></ha-menu-button><h1>Zuhause</h1></header>
+          <header><ha-menu-button class="menu"></ha-menu-button><h1 id="title">Zuhause</h1>
+            <nav class="tabs">${TABS.map(([id, label]) => `<button data-tab="${id}">${label}</button>`).join("")}</nav></header>
+          <div id="tab-home">
           <div class="chips">
             <span class="chip" id="c-out"><span class="k">Außen</span><b>–</b></span>
             <span class="chip" id="c-op"><span class="k">Betrieb</span><b>–</b></span>
@@ -441,6 +450,8 @@
           ${floors
             .map((f) => `<h2>${esc(f.name)}</h2><div class="rooms">${f.rooms.map(roomTile).join("")}</div>`)
             .join("")}
+          </div>
+          <div id="tab-energy" hidden></div>
           <footer>${esc(this._cfg.title || "Proxon")} · ${esc(this._cfg.version || "")}</footer>
         </div>
         <div class="sheet-wrap" id="sheet">
@@ -453,10 +464,26 @@
         </div>`;
 
       this._mountRoomCards();
+      this._energy = document.createElement("proxon-fwt-energy");
+      this._energy.setup(this._cfg);
+      this._$("#tab-energy").appendChild(this._energy);
+      this.shadowRoot.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => this._showTab(b.dataset.tab)));
+      this._showTab(this._tab || "home");
       this._menu = this._$("ha-menu-button");
       this._menu.hass = this._hass;
       this._menu.narrow = this._narrow;
       this._wire();
+    }
+
+    _showTab(tab) {
+      this._tab = tab;
+      TABS.forEach(([id, label]) => {
+        this._$(`#tab-${id}`).hidden = id !== tab;
+        this._$(`[data-tab="${id}"]`).classList.toggle("on", id === tab);
+        if (id === tab) this._set("#title", label);
+      });
+      this._energy.active = tab === "energy";
+      if (this._hass) this._update();
     }
 
     // the room tiles are the integration's own Lovelace card (custom:proxon-room-card, loaded with the integration)
@@ -703,6 +730,10 @@
       this._updateUnit();
       this._updateWater();
       this._updateRooms();
+      if (this._energy) {
+        this._energy.toggleAttribute("dark", this.hasAttribute("dark"));
+        this._energy.hass = this._hass;
+      }
       if (this._sheetOpen) this._updateSheet();
     }
 
@@ -957,6 +988,495 @@
       );
     }
   }
+
+  // ---- Energie tab ---------------------------------------------------------------------------------------
+  const REFRESH_MS = 5 * 60 * 1000; // long-term statistics grow hourly, the day's history all the time
+  const RANGES = [["week", "Woche"], ["month", "Monat"], ["year", "Jahr"]];
+  const RUNS = [
+    ["komp_rpm", "Wärmepumpe Lüftung", (s) => Number(s) > 0],
+    ["water_pump", "Wärmepumpe Warmwasser", (s) => s === "on"],
+    ["water_heater", "Heizstab Warmwasser", (s) => s === "on"],
+  ];
+  const DAY_MS = 86400000;
+
+  const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const monday = (d) => addDays(d, -((d.getDay() + 6) % 7));
+
+  // first day, day after the last one and the slots (days or months) of the shown week/month/year
+  const periodOf = (range, offset, now) => {
+    if (range === "week") {
+      const from = addDays(monday(now), 7 * offset);
+      return { from, to: addDays(from, 7), slots: Array.from({ length: 7 }, (_, i) => addDays(from, i)) };
+    }
+    if (range === "month") {
+      const from = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+      const to = new Date(from.getFullYear(), from.getMonth() + 1, 1);
+      const days = Math.round((to - from) / DAY_MS);
+      return { from, to, slots: Array.from({ length: days }, (_, i) => addDays(from, i)) };
+    }
+    const year = now.getFullYear() + offset;
+    return { from: new Date(year, 0, 1), to: new Date(year + 1, 0, 1), slots: Array.from({ length: 12 }, (_, i) => new Date(year, i, 1)) };
+  };
+
+  // axis maximum and step: 1, 2 or 5 times a power of ten, at most four steps
+  const niceScale = (max) => {
+    const raw = (max || 1) / 4;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 5, 10].map((f) => f * pow).find((s) => s >= raw);
+    return { step, top: Math.max(step, Math.ceil((max || 1) / step) * step) };
+  };
+
+  // history rows -> [{from, to, state}] in ms, clipped to [start, end]
+  const spans = (rows, start, end) =>
+    (rows || []).map((row, i) => ({
+      state: row.s,
+      from: Math.max(row.lu * 1000, start),
+      to: i + 1 < rows.length ? Math.max(rows[i + 1].lu * 1000, start) : end,
+    }));
+
+  const ENERGY_CSS = `
+    :host { display: block; min-height: 0; background: none; --series: #2a78d6; }
+    :host([dark]) { --series: #3987e5; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .hero { font-size: 36px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin-top: 6px; }
+    .hero small { font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .controls .round { width: 34px; height: 34px; font-size: 18px; }
+    .chart { position: relative; margin-top: 12px; }
+    .chart svg { display: block; width: 100%; overflow: visible; }
+    .chart .grid-line { stroke: var(--line); stroke-width: 1; }
+    .chart .tick { font-size: 11px; fill: var(--muted); }
+    .chart .bar { fill: var(--series); }
+    .chart .bar.running { opacity: .55; }
+    .chart .area { fill: var(--series); opacity: .18; }
+    .chart .line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
+    .chart .cross { stroke: var(--muted); stroke-width: 1; }
+    .chart .col { fill: transparent; }
+    .chart .col:hover { fill: var(--btn); }
+    .tip { position: absolute; top: 0; transform: translateX(-50%); pointer-events: none; white-space: nowrap; z-index: 2;
+      padding: 6px 10px; border-radius: 10px; font-size: 12px; background: var(--bg); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .empty { padding: 28px 0; text-align: center; color: var(--muted); font-size: 14px; }
+    details { margin-top: 10px; font-size: 13px; color: var(--muted); }
+    summary { cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; color: var(--text); font-variant-numeric: tabular-nums; }
+    td { padding: 4px 0; border-top: 1px solid var(--line); }
+    td + td { text-align: right; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+    .sum { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .sum:first-of-type { margin-top: 10px; }
+    .sum b { white-space: nowrap; }
+    .sum .sub { margin-top: 2px; }
+    .track { position: relative; height: 8px; border-radius: 4px; background: var(--btn); margin-top: 6px; overflow: hidden; }
+    .track i { position: absolute; top: 0; bottom: 0; background: var(--series); }
+    .run { padding: 10px 0; border-top: 1px solid var(--line); }
+    .run:first-of-type { margin-top: 10px; }
+    .run .head { display: flex; justify-content: space-between; gap: 12px; }
+    .run b { white-space: nowrap; }
+    .hours { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+  `;
+
+  class ProxonFwtEnergy extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" });
+      this._range = "week";
+      this._offset = 0;
+    }
+
+    setup(cfg) {
+      this._cfg = cfg;
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      if (!this._active) return;
+      if (!this._built) this._build();
+      if (!this._loadedAt || Date.now() - this._loadedAt > REFRESH_MS) this._load();
+      this._live();
+    }
+
+    set active(active) {
+      this._active = active;
+    }
+
+    connectedCallback() {
+      if (!this._resize && window.ResizeObserver) {
+        this._resize = new ResizeObserver(() => {
+          if (this._built && this.offsetWidth && this.offsetWidth !== this._width) this._draw();
+        });
+        this._resize.observe(this);
+      }
+    }
+
+    disconnectedCallback() {
+      if (this._resize) this._resize.disconnect();
+      this._resize = null;
+    }
+
+    _id(role) {
+      return (this._cfg.entities || {})[role];
+    }
+    _st(role) {
+      const id = this._id(role);
+      return id ? this._hass.states[id] : undefined;
+    }
+    _$(sel) {
+      return this.shadowRoot.querySelector(sel);
+    }
+    _lang() {
+      return (this._hass.locale && this._hass.locale.language) || this._hass.language || "de";
+    }
+    _fmt(value, digits = 1) {
+      return value === null ? "–" : value.toLocaleString(this._lang(), { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+    _kwh(value) {
+      return value === null ? "–" : `${this._fmt(value, value < 100 ? 1 : 0)} kWh`;
+    }
+    _money(kwh) {
+      const price = num(this._st("price"));
+      if (kwh === null || price === null) return "";
+      const currency = (this._hass.config && this._hass.config.currency) || "EUR";
+      return (kwh * price).toLocaleString(this._lang(), { style: "currency", currency });
+    }
+    _date(d, options) {
+      return d.toLocaleDateString(this._lang(), options);
+    }
+
+    _build() {
+      this._built = true;
+      this.shadowRoot.innerHTML = `
+        <style>${CSS}${ENERGY_CSS}</style>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head">
+              <div><div class="label" id="c-label">–</div><div class="hero" id="c-total">–</div><div class="sub" id="c-cost"></div></div>
+              <div class="controls">
+                <nav class="tabs">${RANGES.map(([id, label]) => `<button data-range="${id}">${label}</button>`).join("")}</nav>
+                <button class="round" data-move="-1" aria-label="früher">‹</button>
+                <button class="round" data-move="1" aria-label="später">›</button>
+              </div>
+            </div>
+            <div class="chart" id="bars"></div>
+            <details><summary>Werte als Tabelle</summary><table id="table"></table></details>
+          </div>
+          <div class="two">
+            <div class="card">
+              <div class="label">Kosten</div>
+              <div id="sums"></div>
+              <div class="row" id="price-row"><span class="k">Strompreis je kWh</span>
+                <span class="stepper"><button class="round" data-price="-1" aria-label="günstiger">−</button>
+                  <span class="val" id="price">–</span>
+                  <button class="round" data-price="1" aria-label="teurer">+</button></span></div>
+            </div>
+            <div class="card">
+              <div class="label">Leistung heute</div>
+              <div class="hero" id="p-now">–</div>
+              <div class="chart" id="power"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="label">Laufzeit heute</div>
+            <div id="runs"></div>
+          </div>
+          <div class="note">Gemessen wird die Stromaufnahme, die die Anlage meldet; Home Assistant summiert sie zum Verbrauch.
+            Die Tageswerte stammen aus der Langzeitstatistik und wachsen stündlich.</div>
+        </div>`;
+      this.shadowRoot.querySelectorAll("[data-range]").forEach((b) =>
+        b.addEventListener("click", () => {
+          this._range = b.dataset.range;
+          this._offset = 0;
+          this._load();
+        })
+      );
+      this.shadowRoot.querySelectorAll("[data-move]").forEach((b) =>
+        b.addEventListener("click", () => {
+          this._offset = Math.min(0, this._offset + Number(b.dataset.move));
+          this._load();
+        })
+      );
+      this.shadowRoot.querySelectorAll("[data-price]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const current = this._price ?? num(this._st("price"));
+          if (current === null) return;
+          this._price = Math.max(0, Math.round((current + Number(b.dataset.price) / 100) * 100) / 100);
+          clearTimeout(this._priceTimer);
+          this._priceTimer = setTimeout(() => {
+            this._hass
+              .callService("number", "set_value", { entity_id: this._id("price"), value: this._price })
+              .catch((err) => alert(`Proxon: ${err.message || err}`))
+              .finally(() => (this._price = undefined));
+          }, SEND_DELAY_MS);
+          this._live();
+        })
+      );
+    }
+
+    async _statistics(from, to, period) {
+      const id = this._id("energy");
+      const result = await this._hass.callWS({
+        type: "recorder/statistics_during_period",
+        start_time: from.toISOString(),
+        end_time: to.toISOString(),
+        statistic_ids: [id],
+        period,
+        types: ["change"],
+        units: { energy: "kWh" },
+      });
+      return (result[id] || []).map((r) => ({ start: new Date(r.start), kwh: Math.max(r.change || 0, 0) }));
+    }
+
+    async _load() {
+      this._loadedAt = Date.now();
+      const run = (this._run = (this._run || 0) + 1);
+      const now = new Date();
+      const period = periodOf(this._range, this._offset, now);
+      this.shadowRoot.querySelectorAll("[data-range]").forEach((b) => b.classList.toggle("on", b.dataset.range === this._range));
+      this._$('[data-move="1"]').disabled = this._offset >= 0;
+      try {
+        if (!this._id("energy")) throw new Error("Der Sensor „Energieverbrauch“ ist deaktiviert.");
+        const newYear = new Date(now.getFullYear(), 0, 1);
+        const today = startOfDay(now);
+        const ids = RUNS.map(([role]) => this._id(role)).concat(this._id("power")).filter(Boolean);
+        const [shown, days, history] = await Promise.all([
+          this._statistics(period.from, period.to, this._range === "year" ? "month" : "day"),
+          this._statistics(monday(now) < newYear ? monday(now) : newYear, addDays(today, 1), "day"),
+          this._hass.callWS({
+            type: "history/history_during_period",
+            start_time: today.toISOString(),
+            entity_ids: ids,
+            minimal_response: true,
+            no_attributes: true,
+            significant_changes_only: false,
+          }),
+        ]);
+        if (run !== this._run) return; // a newer request is on its way
+        this._data = { period, shown, days, history, today, error: null };
+      } catch (err) {
+        if (run !== this._run) return;
+        this._data = { period, shown: [], days: [], history: {}, today: startOfDay(now), error: err.message || String(err) };
+      }
+      this._draw();
+      this._live();
+    }
+
+    // the values that follow the states: current power, price and the costs
+    _live() {
+      if (!this._built) return;
+      const power = num(this._st("power"));
+      this._$("#p-now").innerHTML = power === null ? "–" : `${esc(this._fmt(power, 0))}<small>W</small>`;
+      const price = this._price ?? num(this._st("price"));
+      this._$("#price-row").hidden = !this._st("price");
+      this._$("#price").textContent = price === null ? "–" : this._fmt(price, 2);
+      if (this._data) this._sums();
+    }
+
+    _sums() {
+      const { days, shown } = this._data;
+      const now = new Date();
+      const total = (from) => (days.length ? days.filter((d) => d.start >= from).reduce((sum, d) => sum + d.kwh, 0) : null);
+      const today = startOfDay(now);
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      const newYear = new Date(now.getFullYear(), 0, 1);
+      const first = days.find((d) => d.start >= newYear);
+      const since = first && first.start > newYear ? ` (seit ${this._date(first.start, { day: "2-digit", month: "2-digit" })})` : "";
+      const month = this._date(now, { month: "long" });
+      const rows = [
+        ["Heute", total(today)],
+        ["Diese Woche", total(monday(now))],
+        [month, total(monthStart)],
+        [`${now.getFullYear()}${since}`, total(newYear)],
+      ];
+      // projection of the running month from the days that have data; too uncertain in its first days
+      const begin = first && first.start > monthStart ? first.start : monthStart;
+      const elapsed = (now - begin) / DAY_MS;
+      const length = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      if (elapsed >= 3 && total(monthStart)) rows.push([`${month}, hochgerechnet`, (total(monthStart) / elapsed) * length]);
+      this._$("#sums").innerHTML = rows
+        .map(([label, kwh]) => `<div class="sum"><div>${esc(label)}<div class="sub">${esc(this._kwh(kwh))}</div></div><b>${esc(this._money(kwh))}</b></div>`)
+        .join("");
+      const shownTotal = shown.length ? shown.reduce((sum, d) => sum + d.kwh, 0) : null;
+      this._$("#c-total").innerHTML =
+        shownTotal === null ? "–" : `${esc(this._fmt(shownTotal, shownTotal < 100 ? 1 : 0))}<small>kWh</small>`;
+      this._$("#c-cost").textContent = this._money(shownTotal);
+    }
+
+    _draw() {
+      if (!this._data) return;
+      this._width = this.offsetWidth;
+      this._drawBars();
+      this._drawPower();
+      this._drawRuns();
+    }
+
+    _periodLabel(from) {
+      if (this._range === "year") return String(from.getFullYear());
+      if (this._range === "month") return this._date(from, { month: "long", year: "numeric" });
+      const day = { day: "numeric", month: "short" };
+      return this._offset === 0 ? "Diese Woche" : `${this._date(from, day)} – ${this._date(addDays(from, 6), day)}`;
+    }
+
+    // gridlines and y labels shared by both charts
+    _axis(scale, width, left, height, digits) {
+      let out = "";
+      for (let v = 0; v <= scale.top + scale.step / 2; v += scale.step) {
+        const y = height - (v / scale.top) * height;
+        out += `<line class="grid-line" x1="${left}" y1="${y}" x2="${width}" y2="${y}"/>
+          <text class="tick" x="${left - 6}" y="${y + 4}" text-anchor="end">${esc(this._fmt(v, digits))}</text>`;
+      }
+      return out;
+    }
+
+    _tooltip(box, x, width, text) {
+      let tip = box.querySelector(".tip");
+      if (!text) return tip && tip.remove();
+      if (!tip) tip = box.appendChild(Object.assign(document.createElement("div"), { className: "tip" }));
+      tip.textContent = text;
+      const half = tip.offsetWidth / 2;
+      tip.style.left = `${Math.min(Math.max(x, half), width - half)}px`;
+    }
+
+    _drawBars() {
+      const { period, shown, error } = this._data;
+      const box = this._$("#bars");
+      this._$("#c-label").textContent = this._periodLabel(period.from);
+      const key = (d) => (this._range === "year" ? `${d.getFullYear()}-${d.getMonth()}` : d.toDateString());
+      const values = new Map(shown.map((d) => [key(d.start), d.kwh]));
+      const name = (d) =>
+        this._range === "year" ? this._date(d, { month: "long" }) : this._date(d, { weekday: "short", day: "numeric", month: "numeric" });
+      this._$("#table").innerHTML = period.slots
+        .filter((d) => values.has(key(d)))
+        .map((d) => `<tr><td>${esc(name(d))}</td><td>${esc(this._kwh(values.get(key(d))))}</td><td>${esc(this._money(values.get(key(d))))}</td></tr>`)
+        .join("");
+      if (error || !shown.length) {
+        box.innerHTML = `<div class="empty">${esc(error || "Für diesen Zeitraum gibt es keine Daten.")}</div>`;
+        return;
+      }
+      const width = box.clientWidth || 600;
+      const left = 36;
+      const height = 180;
+      const scale = niceScale(Math.max(...values.values()));
+      const slot = (width - left) / period.slots.length;
+      const bar = Math.min(24, Math.max(3, slot - 2));
+      const nowKey = key(new Date());
+      const every = this._range === "month" ? Math.ceil(24 / slot) : 1;
+      const columns = period.slots.map((d, i) => {
+        const x = left + i * slot;
+        const kwh = values.get(key(d));
+        const h = kwh ? Math.max((kwh / scale.top) * height, 1) : 0;
+        const r = Math.min(4, bar / 2, h);
+        const bx = x + (slot - bar) / 2;
+        const label =
+          this._range === "week" ? this._date(d, { weekday: "short" }) : this._range === "month" ? d.getDate() : this._date(d, { month: "narrow" });
+        return `<rect class="col" x="${x}" y="0" width="${slot}" height="${height}" data-i="${i}"/>
+          ${h ? `<path class="bar ${key(d) === nowKey ? "running" : ""}" pointer-events="none" d="M${bx} ${height} v${r - h} q0 ${-r} ${r} ${-r} h${bar - 2 * r} q${r} 0 ${r} ${r} v${h - r} z"/>` : ""}
+          ${i % every === 0 ? `<text class="tick" x="${x + slot / 2}" y="${height + 16}" text-anchor="middle">${esc(label)}</text>` : ""}`;
+      });
+      box.innerHTML = `<svg viewBox="0 0 ${width} ${height + 20}" height="${height + 20}" role="img" aria-label="Verbrauch in Kilowattstunden">
+        ${this._axis(scale, width, left, height, scale.step < 1 ? 1 : 0)}${columns.join("")}</svg>`;
+      box.querySelectorAll(".col").forEach((col) => {
+        const d = period.slots[Number(col.dataset.i)];
+        const show = () => {
+          const kwh = values.has(key(d)) ? values.get(key(d)) : null;
+          const text = `${name(d)}: ${this._kwh(kwh)}${kwh === null ? "" : ` · ${this._money(kwh)}`}${key(d) === nowKey ? " (läuft)" : ""}`;
+          this._tooltip(box, left + (Number(col.dataset.i) + 0.5) * slot, width, text);
+        };
+        col.addEventListener("pointerenter", show);
+        col.addEventListener("click", show);
+        col.addEventListener("pointerleave", () => this._tooltip(box));
+      });
+    }
+
+    // power of the day as 5 minute means, weighted by how long each value held
+    _drawPower() {
+      const { history, today } = this._data;
+      const box = this._$("#power");
+      const bucket = 5 * 60 * 1000;
+      const start = today.getTime();
+      const sum = new Array(288).fill(0);
+      const time = new Array(288).fill(0);
+      spans(history[this._id("power")], start, Date.now()).forEach((span) => {
+        const watts = Number(span.state);
+        if (!Number.isFinite(watts)) return;
+        for (let i = Math.floor((span.from - start) / bucket); i < 288 && start + i * bucket < span.to; i++) {
+          const part = Math.min(span.to, start + (i + 1) * bucket) - Math.max(span.from, start + i * bucket);
+          sum[i] += watts * part;
+          time[i] += part;
+        }
+      });
+      const points = sum.map((v, i) => (time[i] ? [i, v / time[i]] : null)).filter(Boolean);
+      if (points.length < 2) {
+        box.innerHTML = `<div class="empty">Noch keine Messwerte für heute.</div>`;
+        return;
+      }
+      const width = box.clientWidth || 400;
+      const left = 44;
+      const height = 130;
+      const scale = niceScale(Math.max(...points.map((p) => p[1])));
+      const x = (i) => left + ((i + 0.5) / 288) * (width - left);
+      const y = (w) => height - (w / scale.top) * height;
+      const line = points.map(([i, w], n) => `${n ? "L" : "M"}${x(i).toFixed(1)} ${y(w).toFixed(1)}`).join("");
+      const hours = [0, 6, 12, 18, 24]
+        .map((h) => `<text class="tick" x="${left + (h / 24) * (width - left)}" y="${height + 16}" text-anchor="${h === 24 ? "end" : "middle"}">${h} Uhr</text>`)
+        .join("");
+      box.innerHTML = `<svg viewBox="0 0 ${width} ${height + 20}" height="${height + 20}" role="img" aria-label="Leistung heute in Watt">
+        ${this._axis(scale, width, left, height, 0)}${hours}
+        <path class="area" d="${line}L${x(points[points.length - 1][0])} ${height}L${x(points[0][0])} ${height}Z"/>
+        <path class="line" d="${line}"/>
+        <line class="cross" y1="0" y2="${height}" visibility="hidden"/></svg>`;
+      const svg = box.querySelector("svg");
+      const cross = box.querySelector(".cross");
+      const move = (e) => {
+        const at = ((e.clientX - svg.getBoundingClientRect().left - left) / (width - left)) * 288;
+        const [i, w] = points.reduce((a, b) => (Math.abs(b[0] - at) < Math.abs(a[0] - at) ? b : a));
+        cross.setAttribute("x1", x(i));
+        cross.setAttribute("x2", x(i));
+        cross.setAttribute("visibility", "visible");
+        const clock = new Date(start + i * bucket).toLocaleTimeString(this._lang(), { hour: "2-digit", minute: "2-digit" });
+        this._tooltip(box, x(i), width, `${clock} · ${this._fmt(w, 0)} W`);
+      };
+      svg.addEventListener("pointermove", move);
+      svg.addEventListener("pointerdown", move);
+      svg.addEventListener("pointerleave", () => {
+        cross.setAttribute("visibility", "hidden");
+        this._tooltip(box);
+      });
+    }
+
+    // hours and starts since midnight, with a bar showing when it ran
+    _drawRuns() {
+      const { history, today } = this._data;
+      const start = today.getTime();
+      const end = Date.now();
+      const rows = RUNS.filter(([role]) => this._id(role)).map(([role, label, isOn]) => {
+        let ran = 0;
+        let starts = 0;
+        let was = null; // null until the first known state: running at midnight is not a start
+        const blocks = []; // [from, to] of the running times, neighbouring rows joined
+        spans(history[this._id(role)], start, end).forEach((span) => {
+          if (span.state === "unavailable" || span.state === "unknown") return;
+          const on = isOn(span.state);
+          if (on) {
+            ran += span.to - span.from;
+            if (was === false) starts += 1;
+            const last = blocks[blocks.length - 1];
+            if (last && span.from - last[1] < 1000) last[1] = span.to;
+            else blocks.push([span.from, span.to]);
+          }
+          was = on;
+        });
+        const percent = (ms) => ((ms / DAY_MS) * 100).toFixed(2);
+        const bars = blocks.map(([from, to]) => `<i style="left:${percent(from - start)}%;width:${percent(to - from)}%"></i>`).join("");
+        const known = was !== null;
+        const summary = known ? `${this._fmt(ran / 3600000, 1)} h · ${starts} ${starts === 1 ? "Start" : "Starts"}` : "–";
+        return `<div class="run"><div class="head"><span>${label}</span><b>${esc(summary)}</b></div><div class="track">${bars}</div></div>`;
+      });
+      this._$("#runs").innerHTML = rows.join("") + `<div class="hours"><span>0 Uhr</span><span>12 Uhr</span><span>24 Uhr</span></div>`;
+    }
+  }
+
+  if (!customElements.get("proxon-fwt-energy")) customElements.define("proxon-fwt-energy", ProxonFwtEnergy);
 
   if (!customElements.get("proxon-fwt-panel")) customElements.define("proxon-fwt-panel", ProxonFwtPanel);
 })();

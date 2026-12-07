@@ -91,6 +91,7 @@ CENTRAL_KEYS: dict[str, str] = {
     "water_rod": "proxon_heizstab",
     "water_rod_temp": "proxon_heizstab_temperatur",
     "legionella": "proxon_legionellaschutz",
+    "price": "proxon_strompreis",
 }
 
 ZONE_KEYS: dict[str, str] = {

@@ -1100,6 +1100,9 @@
       "proxon_intensivlueftung_dauer": {
         "name": "Intensivlüftung Dauer"
       },
+      "proxon_strompreis": {
+        "name": "Strompreis"
+      },
       "proxon_filterwechselintervall_t300": {
         "name": "Filterwechselintervall T300"
       },
