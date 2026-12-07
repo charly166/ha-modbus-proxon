@@ -1,0 +1,65 @@
+blueprint:
+  name: "Proxon: Niemand zu Hause"
+  description: >-
+    Verlässt der Letzte das Haus, lüftet die Anlage auf kleiner Stufe; kommt jemand zurück, wieder normal.
+  domain: automation
+  author: charly166
+  source_url: https://github.com/charly166/ha-modbus-proxon/blob/main/blueprints/automation/proxon_abwesenheit.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    zone:
+      name: Zuhause
+      default: zone.home
+      selector: {entity: {domain: zone}}
+    level:
+      name: Lüftungsstufe
+      description: Die Zahl-Entität „Lüfterstufe“ der Anlage.
+      selector:
+        entity:
+          filter:
+            integration: proxon
+            domain: number
+    level_away:
+      name: Stufe ohne Anwesende
+      default: 1
+      selector: {number: {min: 1, max: 4}}
+    level_home:
+      name: Stufe bei Anwesenheit
+      default: 2
+      selector: {number: {min: 1, max: 4}}
+    wait:
+      name: Erst nach so langer Abwesenheit
+      default: 30
+      selector: {number: {min: 0, max: 720, unit_of_measurement: min}}
+
+mode: restart
+variables:
+  level: !input level
+  level_away: !input level_away
+triggers:
+  - trigger: numeric_state
+    entity_id: !input zone
+    below: 1
+    for: {minutes: !input wait}
+    id: away
+  - trigger: numeric_state
+    entity_id: !input zone
+    above: 0
+    id: home
+actions:
+  - choose:
+      - conditions: [{condition: trigger, id: away}]
+        sequence:
+          - action: number.set_value
+            target: {entity_id: !input level}
+            data: {value: !input level_away}
+      # coming home only undoes our own reduction, not a level set by hand
+      - conditions:
+          - condition: trigger
+            id: home
+          - "{{ states(level) | int(0) == level_away | int }}"
+        sequence:
+          - action: number.set_value
+            target: {entity_id: !input level}
+            data: {value: !input level_home}

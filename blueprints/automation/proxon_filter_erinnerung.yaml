@@ -1,0 +1,40 @@
+blueprint:
+  name: "Proxon: Filter-Erinnerung"
+  description: >-
+    Erinnert, wenn der Gerätefilter gewechselt werden sollte, und wiederholt das täglich, bis er gewechselt ist.
+  domain: automation
+  author: charly166
+  source_url: https://github.com/charly166/ha-modbus-proxon/blob/main/blueprints/automation/proxon_filter_erinnerung.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    filter:
+      name: Filterwechsel fällig
+      description: Die Entität „Gerätefilter Wechsel fällig“ der Anlage.
+      selector:
+        entity:
+          filter:
+            integration: proxon
+            domain: binary_sensor
+    time:
+      name: Uhrzeit der Erinnerung
+      default: "18:00:00"
+      selector: {time: {}}
+    notify:
+      name: Benachrichtigung
+      default:
+        - action: persistent_notification.create
+          data:
+            title: Proxon
+            message: Der Gerätefilter sollte gewechselt werden.
+      selector: {action: {}}
+
+mode: single
+triggers:
+  - trigger: time
+    at: !input time
+conditions:
+  - condition: state
+    entity_id: !input filter
+    state: "on"
+actions: !input notify

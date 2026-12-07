@@ -1,0 +1,85 @@
+blueprint:
+  name: "Proxon: Urlaub"
+  description: >-
+    Solange die Urlaubs-Entität an ist, lüftet die Anlage auf kleiner Stufe und das Warmwasser wird abgesenkt. Danach gelten wieder die Normalwerte.
+  domain: automation
+  author: charly166
+  source_url: https://github.com/charly166/ha-modbus-proxon/blob/main/blueprints/automation/proxon_urlaub.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    holiday:
+      name: Urlaub
+      description: Schalter, Kalender oder Zeitplan, der während des Urlaubs an ist.
+      selector:
+        entity:
+          domain: [input_boolean, calendar, schedule, binary_sensor]
+    level:
+      name: Lüftungsstufe
+      description: Die Zahl-Entität „Lüfterstufe“ der Anlage.
+      selector:
+        entity:
+          filter:
+            integration: proxon
+            domain: number
+    level_away:
+      name: Stufe im Urlaub
+      default: 1
+      selector: {number: {min: 1, max: 4}}
+    level_home:
+      name: Stufe danach
+      default: 2
+      selector: {number: {min: 1, max: 4}}
+    water:
+      name: Warmwasser-Solltemperatur (optional)
+      default: []
+      selector:
+        entity:
+          multiple: true
+          filter:
+            integration: proxon
+            domain: number
+    water_away:
+      name: Warmwasser im Urlaub
+      default: 40
+      selector: {number: {min: 20, max: 55, unit_of_measurement: "°C"}}
+    water_home:
+      name: Warmwasser danach
+      default: 47
+      selector: {number: {min: 20, max: 55, unit_of_measurement: "°C"}}
+
+mode: restart
+variables:
+  water: !input water
+triggers:
+  - trigger: state
+    entity_id: !input holiday
+    from: "off"
+    to: "on"
+    id: away
+  - trigger: state
+    entity_id: !input holiday
+    from: "on"
+    to: "off"
+    id: home
+actions:
+  - choose:
+      - conditions: [{condition: trigger, id: away}]
+        sequence:
+          - action: number.set_value
+            target: {entity_id: !input level}
+            data: {value: !input level_away}
+          - if: "{{ water | count > 0 }}"
+            then:
+              - action: number.set_value
+                target: {entity_id: !input water}
+                data: {value: !input water_away}
+    default:
+      - action: number.set_value
+        target: {entity_id: !input level}
+        data: {value: !input level_home}
+      - if: "{{ water | count > 0 }}"
+        then:
+          - action: number.set_value
+            target: {entity_id: !input water}
+            data: {value: !input water_home}

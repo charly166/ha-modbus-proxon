@@ -1,0 +1,64 @@
+blueprint:
+  name: "Proxon: Schlechte Außenluft"
+  description: >-
+    Drosselt die Lüftung, solange ein Außenluft-Wert (Feinstaub, Pollen, Rauch ...) über dem Grenzwert liegt.
+  domain: automation
+  author: charly166
+  source_url: https://github.com/charly166/ha-modbus-proxon/blob/main/blueprints/automation/proxon_aussenluft.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    sensor:
+      name: Außenluft-Sensor
+      selector: {entity: {domain: sensor}}
+    limit:
+      name: Grenzwert
+      default: 50
+      selector: {number: {min: 0, max: 5000, step: any, mode: box}}
+    level:
+      name: Lüftungsstufe
+      description: Die Zahl-Entität „Lüfterstufe“ der Anlage.
+      selector:
+        entity:
+          filter:
+            integration: proxon
+            domain: number
+    level_bad:
+      name: Stufe bei schlechter Luft
+      default: 1
+      selector: {number: {min: 1, max: 4}}
+    level_good:
+      name: Stufe danach
+      default: 2
+      selector: {number: {min: 1, max: 4}}
+
+mode: restart
+variables:
+  level: !input level
+  level_bad: !input level_bad
+triggers:
+  - trigger: numeric_state
+    entity_id: !input sensor
+    above: !input limit
+    for: {minutes: 5}
+    id: bad
+  - trigger: numeric_state
+    entity_id: !input sensor
+    below: !input limit
+    for: {minutes: 15}
+    id: good
+actions:
+  - choose:
+      - conditions: [{condition: trigger, id: bad}]
+        sequence:
+          - action: number.set_value
+            target: {entity_id: !input level}
+            data: {value: !input level_bad}
+      - conditions:
+          - condition: trigger
+            id: good
+          - "{{ states(level) | int(0) == level_bad | int }}"
+        sequence:
+          - action: number.set_value
+            target: {entity_id: !input level}
+            data: {value: !input level_good}

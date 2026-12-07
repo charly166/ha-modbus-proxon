@@ -1,0 +1,49 @@
+blueprint:
+  name: "Proxon: Feuchte-Boost"
+  description: >-
+    Startet die Intensivlüftung, wenn die Luftfeuchte (z. B. im Bad) hoch ist. Die Anlage beendet sie nach der eingestellten Dauer selbst.
+  domain: automation
+  author: charly166
+  source_url: https://github.com/charly166/ha-modbus-proxon/blob/main/blueprints/automation/proxon_feuchte_boost.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    humidity:
+      name: Feuchtesensor
+      selector:
+        entity:
+          filter:
+            domain: sensor
+            device_class: humidity
+    boost:
+      name: Intensivlüftung
+      description: Einer der Intensivlüftungs-Schalter der Anlage; er bestimmt die Dauer.
+      selector:
+        entity:
+          filter:
+            integration: proxon
+            domain: switch
+    threshold:
+      name: Ab dieser Feuchte
+      default: 65
+      selector: {number: {min: 30, max: 95, unit_of_measurement: "%"}}
+    wait:
+      name: Mindestens so lange darüber
+      default: 2
+      selector: {number: {min: 0, max: 60, unit_of_measurement: min}}
+
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: !input humidity
+    above: !input threshold
+    for: {minutes: !input wait}
+conditions:
+  # a sensor that comes back from "unavailable" is no new rise
+  - "{{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+  - condition: state
+    entity_id: !input boost
+    state: "off"
+actions:
+  - action: switch.turn_on
+    target: {entity_id: !input boost}

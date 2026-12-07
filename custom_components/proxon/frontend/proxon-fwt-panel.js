@@ -272,6 +272,8 @@
     .save { padding: 9px 14px; border-radius: 12px; border: none; background: var(--ok); color: #fff; font: inherit; font-size: 13px;
       font-weight: 600; cursor: pointer; }
     .save.plain { background: var(--btn); color: var(--text); }
+    a.save { text-decoration: none; white-space: nowrap; }
+    .ctl .grow { flex: 1; min-width: 0; }
     footer { margin-top: 28px; text-align: center; font-size: 11px; color: var(--muted); }
   `;
 
@@ -1034,6 +1036,15 @@
     ["night", "mdi:weather-night", "Nachtabsenkung"],
     ["water", "mdi:water-boiler", "Warmwasser"],
     ["cool", "mdi:snowflake", "Kühlen & Bypass"],
+    ["auto", "mdi:robot", "Automationen"],
+  ];
+  const BLUEPRINT_URL = "https://github.com/charly166/ha-modbus-proxon/blob/main/blueprints/automation/";
+  const BLUEPRINTS = [
+    ["proxon_urlaub", "mdi:bag-suitcase", "Urlaub", "Kleine Lüftungsstufe und weniger Warmwasser, solange Urlaub ist."],
+    ["proxon_feuchte_boost", "mdi:water-percent", "Feuchte-Boost", "Intensivlüftung, wenn es im Bad feucht wird."],
+    ["proxon_abwesenheit", "mdi:home-export-outline", "Niemand zu Hause", "Drosselt die Lüftung, wenn alle weg sind."],
+    ["proxon_aussenluft", "mdi:smog", "Schlechte Außenluft", "Weniger Frischluft bei Feinstaub, Pollen oder Rauch."],
+    ["proxon_filter_erinnerung", "mdi:air-filter", "Filter-Erinnerung", "Meldet täglich, solange der Filterwechsel fällig ist."],
   ];
   const ENTITY_SECTIONS = {
     vent: [...VENT_CONTROLS, ["boost_duration", "Dauer Intensivlüftung"]],
@@ -1137,6 +1148,7 @@
       this.body.innerHTML = `<div class="card"><h3>${title}</h3><div class="entities"></div><div class="program"></div></div>`;
       const controls = ENTITY_SECTIONS[this.section];
       if (controls) this.panel._fillControls(this.body.querySelector(".entities"), { controls });
+      if (this.section === "auto") return this._auto(this.body.querySelector(".program"));
       if (!NEEDS_PROGRAM.includes(this.section)) return;
       const box = this.body.querySelector(".program");
       if (this.error) box.innerHTML = `<div class="info">Die Werte konnten nicht gelesen werden: ${esc(this.error)}</div>`;
@@ -1171,6 +1183,17 @@
       return `<div class="ctl" data-own="${id}"><span class="k">${label}${hint ? `<div class="sub">${hint}</div>` : ""}</span>
         <span class="stepper"><button class="round" data-d="-1" aria-label="weniger">−</button><span class="val"></span>
         <button class="round" data-d="1" aria-label="mehr">+</button></span></div>`;
+    }
+
+    // blueprints from the repository; Home Assistant's import dialog opens through My Home Assistant
+    _auto(box) {
+      box.innerHTML = `<div class="info">Vorlagen für Automationen. „Importieren“ öffnet den Dialog von Home Assistant; danach legst du daraus unter Einstellungen → Automationen eine Automation an.</div>
+        ${BLUEPRINTS.map(([file, icon, name, text]) => {
+          const url = `https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=${encodeURIComponent(`${BLUEPRINT_URL}${file}.yaml`)}`;
+          return `<div class="ctl"><ha-icon icon="${icon}"></ha-icon><span class="k grow">${name}<div class="sub">${text}</div></span>
+            <a class="save plain" href="${url}" target="_blank" rel="noreferrer">Importieren</a></div>`;
+        }).join("")}
+        <div class="actions"><a class="save plain" href="/config/automation/dashboard">Zu den Automationen</a></div>`;
     }
 
     _vent(box) {
