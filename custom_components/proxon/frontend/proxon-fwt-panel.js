@@ -1162,8 +1162,8 @@
           `<div class="info">${
             this.panel._id("co2_auto")
               ? "Die Regelung hebt die Stufe an, solange der höchste CO₂-Wert über der Grenze liegt, und stellt danach die vorherige wieder ein."
-              : "Eigener CO₂-Sensor, z. B. von einer Wetterstation: unter „Konfigurieren“ der Integration auswählen."
-          } <a href="/config/integrations/integration/proxon">Sensoren wählen</a></div>`
+              : "Du kannst auch einen eigenen CO₂-Sensor nutzen, z. B. von einer Wetterstation."
+          } Die Sensoren werden im Setup der Integration ausgewählt (Zahnrad „Konfigurieren“): <a href="/config/integrations/integration/proxon">Sensoren wählen</a></div>`
         );
       }
       if (this.section === "auto") return this._auto(this.body.querySelector(".program"));
