@@ -55,7 +55,9 @@ async def _async_register_cards(hass: HomeAssistant) -> None:
 
 
 # used by the Proxon FWT page, disabled by default up to 0.16.3
-_NOW_ENABLED = frozenset({"proxon_p14_nd_verdampfer"})
+_NOW_ENABLED = frozenset(
+    {"proxon_p14_nd_verdampfer", "proxon_akt_ventilator_spannung_zuluft", "proxon_akt_ventilator_spannung_abluft"}
+)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:

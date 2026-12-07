@@ -209,8 +209,6 @@ DEFAULT_DISABLED: frozenset[str] = frozenset(
         "proxon_air_m3_h",
         "proxon_akt_max_ueberhitzung",
         "proxon_akt_min_ueberhitzung",
-        "proxon_akt_ventilator_spannung_abluft",
-        "proxon_akt_ventilator_spannung_zuluft",
         "proxon_aktmaxsuperheat",
         "proxon_aktminsuperheat",
         "proxon_behaelderavg",
