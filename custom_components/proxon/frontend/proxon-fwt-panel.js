@@ -32,7 +32,7 @@
     air: {
       title: "Luftwege",
       info: "Abluft kommt aus den Räumen und verlässt das Haus als Fortluft. Frischluft von außen wird erwärmt und als Zuluft in die Räume geblasen.",
-      values: [...AIR_VALUES, ["humidity", "Luftfeuchte"], ["co2", "CO₂"]],
+      values: [...AIR_VALUES, ["humidity", "Luftfeuchte"], ["co2", "CO₂ (Anlage)"], ["co2_ext", "CO₂ (externer Sensor)"]],
     },
     filter: {
       title: "Gerätefilter",
@@ -274,6 +274,7 @@
     .save.plain { background: var(--btn); color: var(--text); }
     a.save { text-decoration: none; white-space: nowrap; }
     .ctl .grow { flex: 1; min-width: 0; }
+    .info a { color: var(--series, #3987e5); }
     footer { margin-top: 28px; text-align: center; font-size: 11px; color: var(--muted); }
   `;
 
@@ -910,7 +911,7 @@
       this._set("#hx-eta", eta === null ? "" : `${eta} % zurückgewonnen`);
       const hum = num(this._role("humidity"));
       pill("p-hum", hum === null ? null : `${this._fmt(hum, 0)} %`);
-      const co2 = num(this._role("co2"));
+      const co2 = num(this._role("co2")) || num(this._role("co2_ext"));
       pill("p-co2", co2 ? `${this._fmt(co2, 0)} ppm` : null);
 
       this._set("#u-level", "Teile der Anlage antippen für Details und Einstellungen");
@@ -1047,7 +1048,13 @@
     ["proxon_filter_erinnerung", "mdi:air-filter", "Filter-Erinnerung", "Meldet täglich, solange der Filterwechsel fällig ist."],
   ];
   const ENTITY_SECTIONS = {
-    vent: [...VENT_CONTROLS, ["boost_duration", "Dauer Intensivlüftung"]],
+    vent: [
+      ...VENT_CONTROLS,
+      ["boost_duration", "Dauer Intensivlüftung"],
+      ["co2_auto", "CO₂-Regelung (externer Sensor)"],
+      ["co2_auto_limit", "CO₂-Regelung ab"],
+      ["co2_auto_level", "CO₂-Regelung: Stufe"],
+    ],
     water: [
       ["water_target", "Solltemperatur"],
       ["water_mode", "Betriebsart"],
@@ -1147,7 +1154,18 @@
       const title = SECTIONS.find(([id]) => id === this.section)[2];
       this.body.innerHTML = `<div class="card"><h3>${title}</h3><div class="entities"></div><div class="program"></div></div>`;
       const controls = ENTITY_SECTIONS[this.section];
-      if (controls) this.panel._fillControls(this.body.querySelector(".entities"), { controls });
+      const values = this.section === "vent" ? [["co2_ext", "CO₂ (externer Sensor)"]] : [];
+      if (controls) this.panel._fillControls(this.body.querySelector(".entities"), { controls, values });
+      if (this.section === "vent") {
+        this.body.querySelector(".entities").insertAdjacentHTML(
+          "beforeend",
+          `<div class="info">${
+            this.panel._id("co2_auto")
+              ? "Die Regelung hebt die Stufe an, solange der höchste CO₂-Wert über der Grenze liegt, und stellt danach die vorherige wieder ein."
+              : "Eigener CO₂-Sensor, z. B. von einer Wetterstation: unter „Konfigurieren“ der Integration auswählen."
+          } <a href="/config/integrations/integration/proxon">Sensoren wählen</a></div>`
+        );
+      }
       if (this.section === "auto") return this._auto(this.body.querySelector(".program"));
       if (!NEEDS_PROGRAM.includes(this.section)) return;
       const box = this.body.querySelector(".program");
@@ -1198,10 +1216,11 @@
 
     _vent(box) {
       const p = this.program;
+      const builtIn = !!num(this.panel._role("co2")); // 0 ppm: the unit has no CO2 sensor of its own
       box.innerHTML =
-        this._stepperRow("co2", "CO₂-Schwelle", "Darüber lüftet die Anlage auf Stufe 4.") +
+        (builtIn ? this._stepperRow("co2", "CO₂-Schwelle der Anlage", "Darüber lüftet die Anlage auf Stufe 4.") : "") +
         this._stepperRow("humidity", "Feuchte-Schwelle", "Bei niedriger Feuchte bzw. CO₂ lüftet die Anlage auf Stufe 2.");
-      this._stepper(box, "co2", p.co2, 50, 400, 1500, (v) => `${v} ppm`, (v) => this.save({ co2: v }));
+      if (builtIn) this._stepper(box, "co2", p.co2, 50, 400, 1500, (v) => `${v} ppm`, (v) => this.save({ co2: v }));
       this._stepper(box, "humidity", p.humidity, 5, 0, 100, (v) => `${v} %`, (v) => this.save({ humidity: v }));
     }
 

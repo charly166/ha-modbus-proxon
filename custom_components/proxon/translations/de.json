@@ -199,12 +199,14 @@
     "step": {
       "init": {
         "title": "Proxon-Einstellungen",
-        "description": "Wie oft die Proxon-Anlage abgefragt wird. Nach dem Speichern wird die Integration neu geladen.",
+        "description": "Abfrageintervall und externe CO₂-Sensoren. Nach dem Speichern wird die Integration neu geladen.",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "co2_sensors": "CO₂-Sensoren für die Lüftung (optional)"
         },
         "data_description": {
-          "scan_interval": "Wie oft die Anlage ausgelesen wird. Bei mehreren Home-Assistant-Instanzen an einem seriellen Gateway ein längeres Intervall (z.B. 30–60 s) wählen."
+          "scan_interval": "Wie oft die Anlage ausgelesen wird. Bei mehreren Home-Assistant-Instanzen an einem seriellen Gateway ein längeres Intervall (z.B. 30–60 s) wählen.",
+          "co2_sensors": "Sensoren aus Home Assistant, z. B. einer Wetterstation. Der höchste Wert zählt. Danach gibt es den Schalter „CO2-Regelung“."
         }
       }
     }
@@ -1030,6 +1032,9 @@
       },
       "proxon_pv_wp_an": {
         "name": "PV WP AN"
+      },
+      "proxon_co2_extern": {
+        "name": "CO2 externer Sensor"
       }
     },
     "binary_sensor": {
@@ -1088,6 +1093,9 @@
       },
       "proxon_legionellaschutz": {
         "name": "Legionellaschutz"
+      },
+      "proxon_co2_regelung": {
+        "name": "CO2-Regelung"
       }
     },
     "number": {
@@ -1114,6 +1122,12 @@
       },
       "proxon_bypass_laufzeit_an_aus": {
         "name": "Bypass laufzeit (AN/AUS)"
+      },
+      "proxon_co2_regelung_schwelle": {
+        "name": "CO2-Regelung ab"
+      },
+      "proxon_co2_regelung_stufe": {
+        "name": "CO2-Regelung Stufe"
       }
     },
     "select": {

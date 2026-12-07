@@ -94,6 +94,10 @@ CENTRAL_KEYS: dict[str, str] = {
     "legionella": "proxon_legionellaschutz",
     "price": "proxon_strompreis",
     "water_filter": "proxon_filterwechselintervall_t300",
+    "co2_ext": "proxon_co2_extern",
+    "co2_auto": "proxon_co2_regelung",
+    "co2_auto_limit": "proxon_co2_regelung_schwelle",
+    "co2_auto_level": "proxon_co2_regelung_stufe",
 }
 
 ZONE_KEYS: dict[str, str] = {

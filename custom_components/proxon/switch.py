@@ -81,6 +81,9 @@ from .intensivlueftung import intensivlueftung_switches
 from .tastensperre import tastensperre_switches
 
 
+from .co2_regelung import co2_switches
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: ProxonConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
@@ -89,5 +92,6 @@ async def async_setup_entry(
     entities = [ProxonSwitch(coordinator, d) for d in SWITCH_DESCRIPTIONS]
     entities += [ProxonSwitch(coordinator, d) for d in _zone_descriptions(entry.runtime_data.zones)]
     entities.extend([*intensivlueftung_switches(coordinator), *tastensperre_switches(coordinator, entry), *heizelemente_global_switches(coordinator, entry)])
+    entities.extend(co2_switches(coordinator))
     async_add_entities(entities)
 

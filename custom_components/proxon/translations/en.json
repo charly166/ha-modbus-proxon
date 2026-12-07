@@ -199,12 +199,14 @@
     "step": {
       "init": {
         "title": "Proxon settings",
-        "description": "How often the Proxon unit is polled. The integration reloads after saving.",
+        "description": "Poll interval and external CO2 sensors. Saving reloads the integration.",
         "data": {
-          "scan_interval": "Poll interval (seconds)"
+          "scan_interval": "Poll interval (seconds)",
+          "co2_sensors": "CO2 sensors for the ventilation (optional)"
         },
         "data_description": {
-          "scan_interval": "How often the unit is read. Choose a longer interval (e.g. 30–60 s) if several Home Assistant instances share one serial gateway."
+          "scan_interval": "How often the unit is read. Choose a longer interval (e.g. 30–60 s) if several Home Assistant instances share one serial gateway.",
+          "co2_sensors": "Sensors from Home Assistant, e.g. a weather station. The highest value counts. Adds the switch 'CO2 control'."
         }
       }
     }
@@ -1030,6 +1032,9 @@
       },
       "proxon_pv_wp_an": {
         "name": "PV WP AN"
+      },
+      "proxon_co2_extern": {
+        "name": "CO2 external sensor"
       }
     },
     "binary_sensor": {
@@ -1088,6 +1093,9 @@
       },
       "proxon_legionellaschutz": {
         "name": "Legionellaschutz"
+      },
+      "proxon_co2_regelung": {
+        "name": "CO2 control"
       }
     },
     "number": {
@@ -1114,6 +1122,12 @@
       },
       "proxon_bypass_laufzeit_an_aus": {
         "name": "Bypass laufzeit (AN/AUS)"
+      },
+      "proxon_co2_regelung_schwelle": {
+        "name": "CO2 control threshold"
+      },
+      "proxon_co2_regelung_stufe": {
+        "name": "CO2 control fan level"
       }
     },
     "select": {

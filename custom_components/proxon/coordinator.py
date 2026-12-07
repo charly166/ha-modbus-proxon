@@ -95,6 +95,8 @@ class ProxonRuntimeData:
     # Holding 438 as last read (None if it couldn't be read) - decides whether
     # level-2-only entities like Sperren Bedienteil are switches or read-only.
     write_level: int | None = None
+    co2_threshold: int = 1000  # CO2 control by external sensors, see co2_regelung.py
+    co2_level: int = 3
     # unique_id -> register tag ("3x0209"), filled as entities are created; used
     # to migrate legacy numbered entity_ids (see __init__._migrate_legacy_entity_ids).
     register_tags: dict[str, str] = field(default_factory=dict)

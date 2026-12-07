@@ -15,9 +15,12 @@ from homeassistant.config_entries import (
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.selector import (
     AreaSelector,
     BooleanSelector,
+    EntitySelector,
+    EntitySelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
@@ -27,6 +30,8 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 from modbus_connection import ModbusTcpParams
+
+from .co2_regelung import CONF_CO2_SENSORS, SENSOR_KEY
 
 from .const import (
     CONF_HAS_HNB,
@@ -334,19 +339,31 @@ class ProxonConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ProxonOptionsFlow(OptionsFlowWithReload):
-    """Quick dialog (Configure) for the poll interval, without walking through
-    the whole reconfigure wizard. Saving reloads the entry so the coordinator
-    picks up the new interval."""
+    """Quick dialog (Configure) for the poll interval and external CO2 sensors,
+    without walking through the whole reconfigure wizard. Saving reloads the entry."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data={**self.config_entry.options, **user_input})
+            # an emptied entity field is missing from the input and must not keep the old choice
+            return self.async_create_entry(data={**self.config_entry.options, CONF_CO2_SENSORS: [], **user_input})
+        own = er.async_get(self.hass).async_get_entity_id("sensor", DOMAIN, SENSOR_KEY)
         schema = vol.Schema(
             {
                 vol.Required(
                     CONF_SCAN_INTERVAL,
                     default=self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
-                ): _scan_interval_selector()
+                ): _scan_interval_selector(),
+                vol.Optional(
+                    CONF_CO2_SENSORS,
+                    description={"suggested_value": self.config_entry.options.get(CONF_CO2_SENSORS, [])},
+                ): EntitySelector(
+                    EntitySelectorConfig(
+                        domain="sensor",
+                        device_class="carbon_dioxide",
+                        multiple=True,
+                        exclude_entities=[own] if own else [],
+                    )
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)
