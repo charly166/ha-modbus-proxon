@@ -17,7 +17,7 @@
   const SHOWER_FLOW = 8; // l/min
   const COLD_WATER = 10; // °C mixed in at the shower
 
-  const TABS = [["home", "Zuhause"], ["energy", "Energie"]];
+  const TABS = [["home", "Zuhause"], ["energy", "Energie"], ["settings", "Einstellungen"]];
   const VENT_CONTROLS = [["level", "Lüftungsstufe"], ["mode", "Betriebsart"], ["boost", "Intensivlüftung"]];
   const AIR_VALUES = [["abluft", "Abluft"], ["frischluft", "Frischluft"], ["t12", "Vor dem Verflüssiger (T12)"], ["zuluft", "Zuluft"], ["fortluft", "Fortluft"]];
 
@@ -119,7 +119,7 @@
         radial-gradient(35vw 35vw at 15% 100%, rgba(47,182,124,.18), transparent 70%),
         radial-gradient(45vw 45vw at 100% 85%, rgba(91,155,213,.30), transparent 70%); }
     .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; box-sizing: border-box; }
-    header { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 56px; margin-bottom: 8px; }
     header h1 { font-size: 24px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
     .menu { display: none; }
     :host([narrow]) .menu { display: block; margin-left: -12px; }
@@ -189,7 +189,7 @@
       padding-top: 12px; margin-top: 4px; }
     .row .k { color: var(--muted); font-size: 14px; }
     .stepper { display: inline-flex; align-items: center; gap: 10px; }
-    .stepper .val { min-width: 3.2em; text-align: center; font-size: 20px; font-weight: 700; }
+    .stepper .val { min-width: 3.2em; text-align: center; white-space: nowrap; font-size: 20px; font-weight: 700; }
     .stepper .val.sent { opacity: .6; }
     .round { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--btn); color: var(--text);
       font-size: 22px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
@@ -240,6 +240,38 @@
       padding: 7px 14px; border-radius: 10px; cursor: pointer; }
     .tabs button.on { background: var(--glass-hi); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
     [hidden] { display: none !important; }
+    .settings { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .side { display: flex; flex-direction: column; gap: 4px; padding: 10px; }
+    .side button { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: none; border-radius: 16px; background: none;
+      color: var(--text); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; --mdc-icon-size: 20px; }
+    .side button.on { background: var(--btn-hover); }
+    @media (max-width: 760px) {
+      .settings { grid-template-columns: minmax(0, 1fr); }
+      .side { flex-direction: row; flex-wrap: wrap; }
+      .side button { padding: 8px 10px; font-size: 13px; }
+    }
+    .settings h3 { margin: 0 0 12px; font-size: 18px; }
+    .busy .body { opacity: .55; pointer-events: none; }
+    .notice { font-size: 13px; padding: 10px 12px; border-radius: 12px; background: rgba(242,153,74,.18); margin-bottom: 10px; }
+    input[type="time"], select { font: inherit; font-size: 14px; color: var(--text); background: var(--btn); border: 1px solid var(--line);
+      border-radius: 10px; padding: 7px 8px; color-scheme: light; }
+    :host([dark]) input[type="time"], :host([dark]) select { color-scheme: dark; }
+    input:disabled, select:disabled, .save:disabled { opacity: .55; }
+    .day { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 0; border: none; background: none; color: var(--text);
+      font: inherit; font-size: 13px; cursor: pointer; }
+    .day > span:first-child { width: 2em; text-align: left; }
+    .day .line { position: relative; flex: 1; height: 22px; border-radius: 6px; background: var(--btn); overflow: hidden; }
+    .day[aria-expanded="true"] .line { outline: 2px solid var(--ok); }
+    .day i { position: absolute; top: 0; bottom: 0; font-style: normal; font-size: 12px; line-height: 22px; color: #fff; text-align: center; overflow: hidden; }
+    .day i.l1 { background: #6da7ec; } .day i.l2 { background: #3987e5; } .day i.l3 { background: #256abf; } .day i.l4 { background: #184f95; }
+    .settings .hours { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin: 2px 0 10px 2.8em; }
+    .editor { padding: 6px 0 12px; }
+    .phase { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 0; font-size: 13px; }
+    .phase .k { width: 4.5em; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .save { padding: 9px 14px; border-radius: 12px; border: none; background: var(--ok); color: #fff; font: inherit; font-size: 13px;
+      font-weight: 600; cursor: pointer; }
+    .save.plain { background: var(--btn); color: var(--text); }
     footer { margin-top: 28px; text-align: center; font-size: 11px; color: var(--muted); }
   `;
 
@@ -452,6 +484,7 @@
             .join("")}
           </div>
           <div id="tab-energy" hidden></div>
+          <div id="tab-settings" hidden></div>
           <footer>${esc(this._cfg.title || "Proxon")} · ${esc(this._cfg.version || "")}</footer>
         </div>
         <div class="sheet-wrap" id="sheet">
@@ -467,6 +500,7 @@
       this._energy = document.createElement("proxon-fwt-energy");
       this._energy.setup(this._cfg);
       this._$("#tab-energy").appendChild(this._energy);
+      this._settings = new Settings(this, this._$("#tab-settings"));
       this.shadowRoot.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => this._showTab(b.dataset.tab)));
       this._showTab(this._tab || "home");
       this._menu = this._$("ha-menu-button");
@@ -483,6 +517,7 @@
         if (id === tab) this._set("#title", label);
       });
       this._energy.active = tab === "energy";
+      if (tab === "settings") this._settings.show();
       if (this._hass) this._update();
     }
 
@@ -678,10 +713,14 @@
       const def = TOPICS[topic];
       if (!def) return;
       this._sheetOpen = true;
-      this._topic = def;
       this._set("#s-title", def.title);
       this._set("#s-info", def.info);
-      const body = this._$("#s-body");
+      this._fillControls(this._$("#s-body"), def);
+      this._$("#sheet").classList.add("open");
+      this._update();
+    }
+
+    _fillControls(body, def) {
       const values = [...(def.values || [])];
       const controls = [];
       (def.controls || []).forEach(([role, label]) => {
@@ -715,8 +754,6 @@
       body.querySelectorAll("[data-step]").forEach((b) =>
         b.addEventListener("click", () => this._stepNumber(b.closest("[data-ctl]").dataset.ctl, Number(b.dataset.step)))
       );
-      this._$("#sheet").classList.add("open");
-      this._update();
     }
     _closeSheet() {
       this._sheetOpen = false;
@@ -734,7 +771,8 @@
         this._energy.toggleAttribute("dark", this.hasAttribute("dark"));
         this._energy.hass = this._hass;
       }
-      if (this._sheetOpen) this._updateSheet();
+      if (this._sheetOpen) this._updateControls(this._$("#s-body"));
+      if (this._tab === "settings") this._settings.update();
     }
 
     _updateStatus() {
@@ -937,8 +975,7 @@
       });
     }
 
-    _updateSheet() {
-      const body = this._$("#s-body");
+    _updateControls(body) {
       body.querySelectorAll("[data-more]").forEach((row) => {
         const role = row.dataset.more;
         const computed = role === "recovery" ? this._recovery() : role === "charge" ? this._charge() : undefined;
@@ -985,6 +1022,233 @@
             ? this._call("number", "set_value", { entity_id: this._id(role), value: Number(b.dataset.v) })
             : this._call("select", "select_option", { entity_id: this._id(role), option: b.dataset.v })
         )
+      );
+    }
+  }
+
+  // ---- Einstellungen tab ---------------------------------------------------------------------------------
+  const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+  const SECTIONS = [
+    ["vent", "mdi:fan", "Lüftung"],
+    ["week", "mdi:calendar-week", "Wochenprogramm"],
+    ["night", "mdi:weather-night", "Nachtabsenkung"],
+    ["water", "mdi:water-boiler", "Warmwasser"],
+    ["cool", "mdi:snowflake", "Kühlen & Bypass"],
+  ];
+  const ENTITY_SECTIONS = {
+    vent: [...VENT_CONTROLS, ["boost_duration", "Dauer Intensivlüftung"]],
+    water: [
+      ["water_target", "Solltemperatur"],
+      ["water_mode", "Betriebsart"],
+      ["water_rod", "Heizstab"],
+      ["water_rod_temp", "Heizstab-Temperatur"],
+      ["legionella", "Legionellenschutz"],
+      ["water_filter", "Filterwechselintervall"],
+    ],
+    cool: [
+      ["kuehlung", "Kühlung"],
+      ["bypass_min", "Bypass: min. Frischlufttemperatur"],
+      ["bypass_hyst", "Bypass: Hysterese"],
+      ["bypass_runtime", "Bypass: Laufzeit der Klappe"],
+    ],
+  };
+  const NEEDS_PROGRAM = ["vent", "week", "night"];
+
+  const minutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  // [from, to] in percent of the day; a phase over midnight gives two parts, start = end none
+  const parts = (start, end) => {
+    const a = (minutes(start) / 1440) * 100;
+    const b = (minutes(end) / 1440) * 100;
+    return a === b ? [] : a < b ? [[a, b]] : [[a, 100], [0, b]];
+  };
+
+  // lives in the panel's shadow root and shares its control rows
+  class Settings {
+    constructor(panel, root) {
+      this.panel = panel;
+      this.root = root;
+      this.section = "vent";
+      this.day = null; // opened day of the week programme
+      this.program = null;
+      root.innerHTML = `
+        <div class="settings">
+          <nav class="card side">${SECTIONS.map(
+            ([id, icon, label]) => `<button data-section="${id}"><ha-icon icon="${icon}"></ha-icon><span>${label}</span></button>`
+          ).join("")}</nav>
+          <div class="body"></div>
+        </div>`;
+      this.body = root.querySelector(".body");
+      root.querySelectorAll("[data-section]").forEach((b) =>
+        b.addEventListener("click", () => {
+          this.section = b.dataset.section;
+          this.day = null;
+          this.render();
+          this.panel._update();
+        })
+      );
+    }
+
+    show() {
+      this.render();
+      this.load();
+    }
+
+    async send(message) {
+      const hass = this.panel._hass;
+      return hass.callWS({ ...message, entry_id: this.panel._cfg.entry_id });
+    }
+
+    async load() {
+      try {
+        this.program = await this.send({ type: "proxon/program/get" });
+        this.error = null;
+      } catch (err) {
+        this.error = err.message || String(err);
+      }
+      this.render();
+      this.panel._update();
+    }
+
+    async save(change) {
+      if (this.busy) return;
+      this.busy = true;
+      this.root.classList.add("busy");
+      try {
+        this.program = await this.send({ type: "proxon/program/set", ...change });
+      } catch (err) {
+        alert(`Proxon: ${err.message || err}`);
+        await this.load();
+      }
+      this.busy = false;
+      this.root.classList.remove("busy");
+      this.render();
+      this.panel._update();
+    }
+
+    // called on every state update; only the entity rows follow the states, the forms stay untouched
+    update() {
+      const rows = this.body.querySelector(".entities");
+      if (rows) this.panel._updateControls(rows);
+    }
+
+    render() {
+      this.root.querySelectorAll("[data-section]").forEach((b) => b.classList.toggle("on", b.dataset.section === this.section));
+      const title = SECTIONS.find(([id]) => id === this.section)[2];
+      this.body.innerHTML = `<div class="card"><h3>${title}</h3><div class="entities"></div><div class="program"></div></div>`;
+      const controls = ENTITY_SECTIONS[this.section];
+      if (controls) this.panel._fillControls(this.body.querySelector(".entities"), { controls });
+      if (!NEEDS_PROGRAM.includes(this.section)) return;
+      const box = this.body.querySelector(".program");
+      if (this.error) box.innerHTML = `<div class="info">Die Werte konnten nicht gelesen werden: ${esc(this.error)}</div>`;
+      else if (!this.program) box.innerHTML = `<div class="info">Wird aus der Anlage gelesen …</div>`;
+      else {
+        this[`_${this.section}`](box);
+        if (!this.program.writable) {
+          box.insertAdjacentHTML(
+            "afterbegin",
+            `<div class="notice">${this.section === "vent" ? "Die Grenzwerte unten" : "Diese Werte"} sind hier nur lesbar. Zum Ändern braucht die Anlage das Modbus-Schreibrecht 2.</div>`
+          );
+          box.querySelectorAll("input, select, button.save, button.switch, .stepper button").forEach((el) => (el.disabled = true));
+        }
+      }
+    }
+
+    _stepper(box, id, value, step, min, max, text, send) {
+      const row = box.querySelector(`[data-own="${id}"]`);
+      const val = row.querySelector(".val");
+      val.textContent = text(value);
+      row.querySelectorAll("button").forEach((b) =>
+        b.addEventListener("click", () => {
+          value = Math.min(Math.max(value + Number(b.dataset.d) * step, min), max);
+          val.textContent = text(value);
+          clearTimeout(this.timer);
+          this.timer = setTimeout(() => send(value), SEND_DELAY_MS);
+        })
+      );
+    }
+
+    _stepperRow(id, label, hint) {
+      return `<div class="ctl" data-own="${id}"><span class="k">${label}${hint ? `<div class="sub">${hint}</div>` : ""}</span>
+        <span class="stepper"><button class="round" data-d="-1" aria-label="weniger">−</button><span class="val"></span>
+        <button class="round" data-d="1" aria-label="mehr">+</button></span></div>`;
+    }
+
+    _vent(box) {
+      const p = this.program;
+      box.innerHTML =
+        this._stepperRow("co2", "CO₂-Schwelle", "Darüber lüftet die Anlage auf Stufe 4.") +
+        this._stepperRow("humidity", "Feuchte-Schwelle", "Bei niedriger Feuchte bzw. CO₂ lüftet die Anlage auf Stufe 2.");
+      this._stepper(box, "co2", p.co2, 50, 400, 1500, (v) => `${v} ppm`, (v) => this.save({ co2: v }));
+      this._stepper(box, "humidity", p.humidity, 5, 0, 100, (v) => `${v} %`, (v) => this.save({ humidity: v }));
+    }
+
+    _night(box) {
+      const n = this.program.night;
+      box.innerHTML = `
+        <div class="ctl"><span class="k">Nachtabsenkung</span><button class="switch ${n.enabled ? "on" : ""}" aria-label="Nachtabsenkung"></button></div>
+        <div class="ctl"><span class="k">Beginn</span><input type="time" id="n-start" value="${n.start}"></div>
+        <div class="ctl"><span class="k">Ende</span><input type="time" id="n-end" value="${n.end}"></div>
+        ${this._stepperRow("night", "Nachttemperatur")}`;
+      box.querySelector(".switch").addEventListener("click", () => this.save({ night: { enabled: !n.enabled } }));
+      ["start", "end"].forEach((key) =>
+        box.querySelector(`#n-${key}`).addEventListener("change", (e) => e.target.value && this.save({ night: { [key]: e.target.value } }))
+      );
+      this._stepper(box, "night", n.temperature, 0.5, 10, 30, (v) => `${this.panel._fmt(v, 1)} °C`, (v) =>
+        this.save({ night: { temperature: v } })
+      );
+    }
+
+    _week(box) {
+      const p = this.program;
+      const bars = (day) =>
+        day
+          .filter((ph) => ph.level)
+          .flatMap((ph) => parts(ph.start, ph.end).map(([a, b]) => `<i class="l${ph.level}" style="left:${a}%;width:${b - a}%" title="${ph.start}–${ph.end}: Stufe ${ph.level}">${ph.level}</i>`))
+          .join("");
+      const editor = (day, i) => `
+        <div class="editor">
+          ${day
+            .map(
+              (ph, n) => `<div class="phase" data-phase="${n}"><span class="k">Phase ${n + 1}</span>
+                <input type="time" data-f="start" value="${ph.start}" aria-label="Beginn"> – <input type="time" data-f="end" value="${ph.end}" aria-label="Ende">
+                <select data-f="level" aria-label="Stufe">${[0, 1, 2, 3, 4]
+                  .map((v) => `<option value="${v}" ${v === ph.level ? "selected" : ""}>${v ? `Stufe ${v}` : "keine"}</option>`)
+                  .join("")}</select></div>`
+            )
+            .join("")}
+          <div class="actions"><button class="save" data-save="${i}">${WEEKDAYS[i]} speichern</button>
+            <button class="save plain" data-save="all">Auf alle Tage übernehmen</button></div>
+        </div>`;
+      box.innerHTML = `
+        <div class="ctl"><span class="k">Wochenprogramm</span><button class="switch ${p.enabled ? "on" : ""}" aria-label="Wochenprogramm"></button></div>
+        ${p.days
+          .map(
+            (day, i) => `<button class="day" data-day="${i}" aria-expanded="${this.day === i}"><span>${WEEKDAYS[i].slice(0, 2)}</span><span class="line">${bars(day)}</span></button>
+              ${this.day === i ? editor(day, i) : ""}`
+          )
+          .join("")}
+        <div class="hours"><span>0 Uhr</span><span>12 Uhr</span><span>24 Uhr</span></div>
+        <div class="ctl"><span class="k">Uhr der Anlage<div class="sub">${WEEKDAYS[p.clock.weekday - 1] || ""}, ${p.clock.day}.${p.clock.month}., ${p.clock.time} Uhr</div></span>
+          <button class="save plain" id="clock">Uhr stellen</button></div>`;
+      box.querySelector(".switch").addEventListener("click", () => this.save({ enabled: !p.enabled }));
+      box.querySelector("#clock").addEventListener("click", () => this.save({ set_clock: true }));
+      box.querySelectorAll("[data-day]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const i = Number(b.dataset.day);
+          this.day = this.day === i ? null : i;
+          this.render();
+        })
+      );
+      box.querySelectorAll("[data-save]").forEach((b) =>
+        b.addEventListener("click", () => {
+          const phases = [...box.querySelectorAll("[data-phase]")].map((row) => ({
+            start: row.querySelector('[data-f="start"]').value || "00:00",
+            end: row.querySelector('[data-f="end"]').value || "00:00",
+            level: Number(row.querySelector('[data-f="level"]').value),
+          }));
+          const days = b.dataset.save === "all" ? [0, 1, 2, 3, 4, 5, 6] : [Number(b.dataset.save)];
+          this.save({ days: Object.fromEntries(days.map((d) => [String(d), phases])) });
+        })
       );
     }
   }

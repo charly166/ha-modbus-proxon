@@ -30,6 +30,7 @@ from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
 from .coordinator import ProxonConfigEntry
+from .zeitprogramm import async_register_websocket
 
 # not "proxon"/"proxon-panel": the cloud integration proxon_control uses those, and both may be installed
 PANEL_PATH = "proxon-fwt"
@@ -92,6 +93,7 @@ CENTRAL_KEYS: dict[str, str] = {
     "water_rod_temp": "proxon_heizstab_temperatur",
     "legionella": "proxon_legionellaschutz",
     "price": "proxon_strompreis",
+    "water_filter": "proxon_filterwechselintervall_t300",
 }
 
 ZONE_KEYS: dict[str, str] = {
@@ -128,6 +130,7 @@ def panel_config(hass: HomeAssistant, entry: ProxonConfigEntry) -> dict[str, Any
         )
     return {
         "title": entry.title,
+        "entry_id": entry.entry_id,
         "entities": {role: eid for role, key in CENTRAL_KEYS.items() if (eid := by_uid.get(key))},
         "rooms": rooms,
     }
@@ -141,6 +144,7 @@ async def async_register(hass: HomeAssistant, entry: ProxonConfigEntry) -> None:
     if not hass.data.get(_DATA_STATIC):  # a static path can only be registered once per run
         await hass.http.async_register_static_paths([StaticPathConfig(_URL, str(_FILE), cache_headers=False)])
         hass.data[_DATA_STATIC] = True
+    async_register_websocket(hass)
     version = (await async_get_integration(hass, DOMAIN)).version
     # the content fingerprint makes the browser load a changed script even without a new version
     fingerprint = await hass.async_add_executor_job(lambda: hashlib.sha256(_FILE.read_bytes()).hexdigest()[:10])
