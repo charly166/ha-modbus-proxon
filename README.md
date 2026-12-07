@@ -57,6 +57,51 @@ Sync-Automatisierungen.
   <img src="docs/screenshots/karte-kompakt-flur.png" alt="Karte kompakt: Flur" width="320">
 </p>
 
+## Dashboard „Proxon FWT“
+
+Die Integration bringt eine eigene Seite in der Seitenleiste mit. Nichts davon muss von Hand
+angelegt werden; Entitäten und Räume werden aus der Einrichtung übernommen.
+
+- **Zuhause**: Schaubild der Anlage mit Luftwegen, Temperaturen, Filtern, Ventilatoren,
+  Wärmetauscher und Wärmepumpe (jedes Teil öffnet Details und Einstellungen), der T300 und alle
+  Räume nach Stockwerk.
+- **Energie**: Verbrauch pro Woche, Monat und Jahr, Kosten (Strompreis einstellbar), Leistung
+  des heutigen Tages und Laufzeiten.
+- **Einstellungen**: Lüftung, Wochenprogramm, Nachtabsenkung, Warmwasser, Kühlen & Bypass und
+  Automationen. Wochenprogramm, Nachtabsenkung, Feuchte-/CO₂-Schwelle der Anlage und die Uhr
+  lassen sich nur mit Modbus-Schreibrecht Stufe 2 ändern, sonst werden sie nur angezeigt.
+
+Das Symbol in der Seitenleiste stammt aus dem
+[BHA Icon Pack](https://github.com/hulkhaugen/hass-bha-icons) (in HACS enthalten). Ohne dieses
+Paket bleibt nur das Symbol leer, die Seite funktioniert trotzdem.
+
+## Lüftung nach eigenem CO₂-Sensor
+
+Hat die Anlage keinen CO₂-Sensor, kann sie nach Sensoren aus Home Assistant lüften, zum Beispiel
+von einer Wetterstation:
+
+1. Einstellungen → Geräte & Dienste → Proxon → Zahnrad „Konfigurieren“ → einen oder mehrere
+   CO₂-Sensoren auswählen. Der höchste Wert zählt.
+2. Im Dashboard unter *Einstellungen → Lüftung* die Regelung einschalten und Grenzwert
+   (Standard 1000 ppm) sowie Lüftungsstufe (Standard 3) wählen.
+
+Ab dem Grenzwert hebt die Integration die Lüftungsstufe an und stellt die vorherige wieder her,
+sobald der Wert 100 ppm darunter liegt. Wird die Stufe in dieser Zeit von Hand (oder vom
+Wochenprogramm) geändert, bleibt diese Änderung bestehen. Liefert kein Sensor einen Wert, bleibt
+die Stufe unverändert. Die Regelung läuft in Home Assistant, nicht in der Anlage.
+
+## Automations-Vorlagen (Blueprints)
+
+Zum Importieren über *Dashboard → Einstellungen → Automationen* oder direkt hier:
+
+| Vorlage | Wirkung |
+|---|---|
+| [Urlaub](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fcharly166%2Fha-modbus-proxon%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fproxon_urlaub.yaml) | Kleine Lüftungsstufe und weniger Warmwasser, solange Urlaub ist |
+| [Niemand zu Hause](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fcharly166%2Fha-modbus-proxon%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fproxon_abwesenheit.yaml) | Kleine Stufe, wenn alle weg sind, danach wieder normal |
+| [Feuchte-Boost](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fcharly166%2Fha-modbus-proxon%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fproxon_feuchte_boost.yaml) | Intensivlüftung bei hoher Luftfeuchte, z. B. im Bad |
+| [Schlechte Außenluft](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fcharly166%2Fha-modbus-proxon%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fproxon_aussenluft.yaml) | Drosselt die Lüftung bei Feinstaub, Pollen oder Rauch |
+| [Filter-Erinnerung](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fcharly166%2Fha-modbus-proxon%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fproxon_filter_erinnerung.yaml) | Erinnert täglich, bis der Gerätefilter gewechselt ist |
+
 ## Icon/Logo in Home Assistant
 
 Seit Home Assistant 2026.3 können Custom-Integrationen ihr Icon/Logo direkt mitbringen, ohne
