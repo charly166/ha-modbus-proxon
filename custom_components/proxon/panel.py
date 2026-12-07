@@ -1,7 +1,8 @@
 """The "Proxon FWT" page in the sidebar (frontend/proxon-fwt-panel.js).
 
 The page draws the unit live from Home Assistant's states: the air paths with
-their temperatures and fans, the T300 hot water tank and every room as a tile,
+their temperatures, filters, fans and heat pump (every part opens its details
+and settings), the T300 hot water tank and every room as a tile,
 grouped by floor. It only changes things through the normal actions of our own
 entities (climate.set_temperature, switch.turn_on, number.set_value, ...).
 
@@ -64,6 +65,32 @@ CENTRAL_KEYS: dict[str, str] = {
     "water_target": "proxon_soll_temperatur_wasser",
     "water_pump": "proxon_kompressor_status",
     "water_heater": "proxon_heizstab_status",
+    "boost_duration": "proxon_intensivlueftung_dauer",
+    "filter_left": "proxon_filter_resttage",
+    "filter_days": "proxon_filter_tage",
+    "filter_life": "proxon_standzeit_fwt_geraetefilter",
+    "fan_zu_volt": "proxon_akt_ventilator_spannung_zuluft",
+    "fan_ab_volt": "proxon_akt_ventilator_spannung_abluft",
+    "fan_zu_level": "proxon_lueftungsstufe_ventilator_zuluft",
+    "fan_ab_level": "proxon_akt_ventilator_stufe_abluft",
+    "bypass": "proxon_bypass",
+    "bypass_min": "proxon_minimum_frischlufttemperatur_bypass_aus",
+    "bypass_hyst": "proxon_bypasstemperatur_hysterese",
+    "bypass_runtime": "proxon_bypass_laufzeit_an_aus",
+    "t5": "proxon_t5_vorverdampfer",
+    "t6": "proxon_t6_verdampfer",
+    "t10": "proxon_t10_kondensator",
+    "t11": "proxon_t11_sauggas_nach_verdampfer",
+    "t12": "proxon_t12_vor_kondensator",
+    "t13": "proxon_t13_kompressor",
+    "p14": "proxon_p14_nd_verdampfer",
+    "komp_load": "proxon_akt_leistung_kompressor",
+    "power": "proxon_stromaufnahme_total",
+    "energy": "proxon_energie_total",
+    "water_mode": "proxon_betriebsart_t300",
+    "water_rod": "proxon_heizstab",
+    "water_rod_temp": "proxon_heizstab_temperatur",
+    "legionella": "proxon_legionellaschutz",
 }
 
 ZONE_KEYS: dict[str, str] = {
