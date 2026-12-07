@@ -54,6 +54,10 @@ async def _async_register_cards(hass: HomeAssistant) -> None:
     add_extra_js_url(hass, f"{_CARD_URL}?v={version}")
 
 
+# used by the Proxon FWT page, disabled by default up to 0.16.3
+_NOW_ENABLED = frozenset({"proxon_p14_nd_verdampfer"})
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bool:
     """Set up Proxon from a config entry.
 
@@ -99,11 +103,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
     entry.async_on_unload(coordinator.async_add_listener(_reload_if_write_level_crossed))
 
     _remove_stale_devices(hass, entry)
+    _enable_former_default_disabled(hass, entry)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _migrate_legacy_entity_ids(hass, entry)
     await _async_register_panel(hass, entry)
     return True
+
+
+def _enable_former_default_disabled(hass: HomeAssistant, entry: ProxonConfigEntry) -> None:
+    """Switch on entities that older versions created disabled and that are now on by default.
+
+    Home Assistant keeps the stored state of an existing entity. Only the
+    integration's own default is undone; entities the user disabled stay off.
+    """
+    registry = er.async_get(hass)
+    for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if entity.unique_id in _NOW_ENABLED and entity.disabled_by is er.RegistryEntryDisabler.INTEGRATION:
+            registry.async_update_entity(entity.entity_id, disabled_by=None)
 
 
 def _clean_base_ids(domain: str, entity) -> list[str]:

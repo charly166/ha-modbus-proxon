@@ -270,7 +270,6 @@ DEFAULT_DISABLED: frozenset[str] = frozenset(
         "proxon_noteheizfreigabestate",
         "proxon_nou_used",
         "proxon_number_of_restart",
-        "proxon_p14_nd_verdampfer",
         "proxon_p14_nd_verdampfer_2",
         "proxon_p14drukfehlercnt",
         "proxon_p14fehlercnt",
