@@ -1035,6 +1035,33 @@
       },
       "proxon_co2_extern": {
         "name": "CO2 externer Sensor"
+      },
+      "proxon_luftmenge": {
+        "name": "Luftmenge"
+      },
+      "proxon_waermeleistung_tauscher": {
+        "name": "Wärmeleistung Wärmetauscher"
+      },
+      "proxon_waermeleistung_waermepumpe": {
+        "name": "Wärmeleistung Wärmepumpe"
+      },
+      "proxon_anteil_waermetauscher": {
+        "name": "Anteil Wärmetauscher"
+      },
+      "proxon_cop_gesamt": {
+        "name": "COP Gesamtgerät"
+      },
+      "proxon_waerme_tauscher_heute": {
+        "name": "Wärme Wärmetauscher heute"
+      },
+      "proxon_waerme_waermepumpe_heute": {
+        "name": "Wärme Wärmepumpe heute"
+      },
+      "proxon_cop_heute": {
+        "name": "COP Gesamtgerät heute"
+      },
+      "proxon_waermepreis_heute": {
+        "name": "Wärmepreis heute"
       }
     },
     "binary_sensor": {
@@ -1128,6 +1155,18 @@
       },
       "proxon_co2_regelung_stufe": {
         "name": "CO2-Regelung Stufe"
+      },
+      "proxon_luftmenge_stufe_1": {
+        "name": "Luftmenge Stufe 1"
+      },
+      "proxon_luftmenge_stufe_2": {
+        "name": "Luftmenge Stufe 2"
+      },
+      "proxon_luftmenge_stufe_3": {
+        "name": "Luftmenge Stufe 3"
+      },
+      "proxon_luftmenge_stufe_4": {
+        "name": "Luftmenge Stufe 4"
       }
     },
     "select": {

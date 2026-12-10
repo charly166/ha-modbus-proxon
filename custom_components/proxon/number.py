@@ -154,6 +154,7 @@ def _zone_descriptions(zones: list[ZoneInfo]) -> list[ProxonNumberEntityDescript
 from .intensivlueftung import DAUER_DESCRIPTION, ProxonIntensivlueftungDauerNumber
 from .strompreis import STROMPREIS_DESCRIPTION, ProxonStrompreisNumber
 from .co2_regelung import co2_numbers
+from .waerme_entities import waerme_numbers
 
 
 async def async_setup_entry(
@@ -166,5 +167,6 @@ async def async_setup_entry(
     entities.extend([ProxonIntensivlueftungDauerNumber(coordinator, DAUER_DESCRIPTION)])
     entities.append(ProxonStrompreisNumber(coordinator, STROMPREIS_DESCRIPTION))
     entities.extend(co2_numbers(coordinator))
+    entities.extend(waerme_numbers(coordinator))
     async_add_entities(entities)
 

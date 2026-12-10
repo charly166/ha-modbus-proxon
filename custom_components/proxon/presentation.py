@@ -120,6 +120,19 @@ LOOKS: dict[str, Look] = {
     "proxon_status_modbus": _l(DIAGNOSE, "mdi:pencil-lock-outline"),
     "proxon_letzter_schreibfehler": _l(DIAGNOSE, "mdi:alert-octagon-outline"),
     "proxon_energie_total": _l(None, "mdi:lightning-bolt"),
+    "proxon_luftmenge": _l(SENSOR, "mdi:weather-windy"),
+    "proxon_waermeleistung_tauscher": _l(SENSOR, "mdi:heat-wave"),
+    "proxon_waermeleistung_waermepumpe": _l(SENSOR, "mdi:heat-pump"),
+    "proxon_anteil_waermetauscher": _l(SENSOR, "mdi:percent-outline"),
+    "proxon_cop_gesamt": _l(SENSOR, "mdi:speedometer"),
+    "proxon_waerme_tauscher_heute": _l(SENSOR, "mdi:heat-wave"),
+    "proxon_waerme_waermepumpe_heute": _l(SENSOR, "mdi:heat-pump"),
+    "proxon_cop_heute": _l(SENSOR, "mdi:speedometer"),
+    "proxon_waermepreis_heute": _l(SENSOR, "mdi:cash-multiple"),
+    "proxon_luftmenge_stufe_1": _l(KONFIGURATION, "mdi:fan-speed-1"),
+    "proxon_luftmenge_stufe_2": _l(KONFIGURATION, "mdi:fan-speed-2"),
+    "proxon_luftmenge_stufe_3": _l(KONFIGURATION, "mdi:fan-speed-3"),
+    "proxon_luftmenge_stufe_4": _l(KONFIGURATION, "mdi:fan"),
 }
 
 # Standardmäßig deaktiviert (Entität wird angelegt, ist aber in der Entitätsliste als

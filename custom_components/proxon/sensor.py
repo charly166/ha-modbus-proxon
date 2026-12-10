@@ -2503,6 +2503,7 @@ from .status_sensoren import (
 
 
 from .co2_regelung import co2_sensors
+from .waerme_entities import waerme_sensors
 
 
 async def async_setup_entry(
@@ -2513,6 +2514,7 @@ async def async_setup_entry(
     entities = [ProxonSensor(coordinator, d) for d in SENSOR_DESCRIPTIONS]
     entities += [ProxonSensor(coordinator, d) for d in _zone_descriptions(entry.runtime_data.zones)]
     entities.extend(co2_sensors(coordinator))
+    entities.extend(waerme_sensors(coordinator))
     entities.extend([ProxonFilterTageSensor(coordinator, FILTER_TAGE_DESCRIPTION), ProxonFilterResttageSensor(coordinator, FILTER_RESTTAGE_DESCRIPTION), ProxonSchreibrechtSensor(coordinator, SCHREIBRECHT_DESCRIPTION), ProxonEnergieSensor(coordinator, ENERGIE_DESCRIPTION), *(ProxonEnumSensor(coordinator, d) for d in ENUM_SENSOR_DESCRIPTIONS), ProxonLetzterSchreibfehlerSensor(coordinator, LETZTER_SCHREIBFEHLER_DESCRIPTION)])
     async_add_entities(entities)
 

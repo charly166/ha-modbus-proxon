@@ -97,6 +97,7 @@ class ProxonRuntimeData:
     write_level: int | None = None
     co2_threshold: int = 1000  # CO2 control by external sensors, see co2_regelung.py
     co2_level: int = 3
+    waerme: object | None = None  # WaermeRechner, see waerme_entities.py
     # unique_id -> register tag ("3x0209"), filled as entities are created; used
     # to migrate legacy numbered entity_ids (see __init__._migrate_legacy_entity_ids).
     register_tags: dict[str, str] = field(default_factory=dict)

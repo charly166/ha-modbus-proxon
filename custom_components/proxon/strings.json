@@ -1035,6 +1035,33 @@
       },
       "proxon_co2_extern": {
         "name": "CO2 external sensor"
+      },
+      "proxon_luftmenge": {
+        "name": "Air volume"
+      },
+      "proxon_waermeleistung_tauscher": {
+        "name": "Heat power heat exchanger"
+      },
+      "proxon_waermeleistung_waermepumpe": {
+        "name": "Heat power heat pump"
+      },
+      "proxon_anteil_waermetauscher": {
+        "name": "Share of heat exchanger"
+      },
+      "proxon_cop_gesamt": {
+        "name": "COP whole unit"
+      },
+      "proxon_waerme_tauscher_heute": {
+        "name": "Heat exchanger heat today"
+      },
+      "proxon_waerme_waermepumpe_heute": {
+        "name": "Heat pump heat today"
+      },
+      "proxon_cop_heute": {
+        "name": "COP whole unit today"
+      },
+      "proxon_waermepreis_heute": {
+        "name": "Heat price today"
       }
     },
     "binary_sensor": {
@@ -1128,6 +1155,18 @@
       },
       "proxon_co2_regelung_stufe": {
         "name": "CO2 control fan level"
+      },
+      "proxon_luftmenge_stufe_1": {
+        "name": "Air volume level 1"
+      },
+      "proxon_luftmenge_stufe_2": {
+        "name": "Air volume level 2"
+      },
+      "proxon_luftmenge_stufe_3": {
+        "name": "Air volume level 3"
+      },
+      "proxon_luftmenge_stufe_4": {
+        "name": "Air volume level 4"
       }
     },
     "select": {

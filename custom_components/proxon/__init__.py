@@ -17,6 +17,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import slugify as ha_slugify
 from modbus_connection import ModbusTcpParams
 
+from .waerme_entities import WaermeRechner
 from .const import CONF_SLAVE, CONF_ZONE_COUNT, DOMAIN, PLATFORMS
 from .coordinator import (
     ProxonConfigEntry,
@@ -87,6 +88,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
         zones=zones_from_entry_data(hass, entry.data),
         write_level=_read_write_level(coordinator),
     )
+
+    entry.runtime_data.waerme = WaermeRechner(hass, coordinator)
+    await entry.runtime_data.waerme.async_start()
 
     @callback
     def _reload_if_write_level_crossed() -> None:
