@@ -1054,6 +1054,10 @@
       ["co2_auto", "CO₂-Regelung (externer Sensor)"],
       ["co2_auto_limit", "CO₂-Regelung ab"],
       ["co2_auto_level", "CO₂-Regelung: Stufe"],
+      ["airflow_1", "Luftmenge Stufe 1 (m³/h)"],
+      ["airflow_2", "Luftmenge Stufe 2 (m³/h)"],
+      ["airflow_3", "Luftmenge Stufe 3 (m³/h)"],
+      ["airflow_4", "Luftmenge Stufe 4 (m³/h)"],
     ],
     water: [
       ["water_target", "Solltemperatur"],
@@ -1486,6 +1490,13 @@
             <div class="label">Laufzeit heute</div>
             <div id="runs"></div>
           </div>
+          <div class="card" id="heat-card" hidden>
+            <div class="label">Wärme</div>
+            <div id="heat"></div>
+            <div class="note">Aus den Temperaturen von Frischluft, nach Wärmetauscher und Zuluft sowie der Luftmenge der laufenden Stufe berechnet.
+              Die Luftmenge steht im Einregulierungsprotokoll; bis du sie unter Einstellungen → Lüftung einträgst, gelten Schätzwerte.
+              Der COP gilt für das ganze Gerät einschließlich Ventilatoren.</div>
+          </div>
           <div class="note">Gemessen wird die Stromaufnahme, die die Anlage meldet; Home Assistant summiert sie zum Verbrauch.
             Die Tageswerte stammen aus der Langzeitstatistik und wachsen stündlich.</div>
         </div>`;
@@ -1575,7 +1586,30 @@
       const price = this._price ?? num(this._st("price"));
       this._$("#price-row").hidden = !this._st("price");
       this._$("#price").textContent = price === null ? "–" : this._fmt(price, 2);
+      this._heat();
       if (this._data) this._sums();
+    }
+
+    // heat of exchanger and heat pump now and today, from the calculated sensors
+    _heat() {
+      const card = this._$("#heat-card");
+      const value = (role, digits, unit) => {
+        const n = num(this._st(role));
+        return n === null ? "–" : `${this._fmt(n, digits)} ${unit}`;
+      };
+      card.hidden = !this._id("heat_hx");
+      if (card.hidden) return;
+      const rows = [
+        ["Wärmetauscher", value("heat_hx", 0, "W"), value("heat_hx_today", 2, "kWh")],
+        ["Wärmepumpe", value("heat_hp", 0, "W"), value("heat_hp_today", 2, "kWh")],
+        ["Anteil Wärmetauscher", value("heat_share", 0, "%"), ""],
+        ["COP Gesamtgerät", value("cop", 2, ""), value("cop_today", 2, "") + " heute"],
+        ["Wärmepreis heute", value("heat_price", 1, "ct/kWh"), ""],
+        ["Luftmenge", value("air_volume", 0, "m³/h"), ""],
+      ];
+      this._$("#heat").innerHTML = rows
+        .map(([label, now, today]) => `<div class="sum"><div>${esc(label)}${today ? `<div class="sub">${esc(today)}</div>` : ""}</div><b>${esc(now)}</b></div>`)
+        .join("");
     }
 
     _sums() {

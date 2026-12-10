@@ -98,6 +98,19 @@ CENTRAL_KEYS: dict[str, str] = {
     "co2_auto": "proxon_co2_regelung",
     "co2_auto_limit": "proxon_co2_regelung_schwelle",
     "co2_auto_level": "proxon_co2_regelung_stufe",
+    "air_volume": "proxon_luftmenge",
+    "heat_hx": "proxon_waermeleistung_tauscher",
+    "heat_hp": "proxon_waermeleistung_waermepumpe",
+    "heat_share": "proxon_anteil_waermetauscher",
+    "cop": "proxon_cop_gesamt",
+    "heat_hx_today": "proxon_waerme_tauscher_heute",
+    "heat_hp_today": "proxon_waerme_waermepumpe_heute",
+    "cop_today": "proxon_cop_heute",
+    "heat_price": "proxon_waermepreis_heute",
+    "airflow_1": "proxon_luftmenge_stufe_1",
+    "airflow_2": "proxon_luftmenge_stufe_2",
+    "airflow_3": "proxon_luftmenge_stufe_3",
+    "airflow_4": "proxon_luftmenge_stufe_4",
 }
 
 ZONE_KEYS: dict[str, str] = {

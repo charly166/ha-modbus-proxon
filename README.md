@@ -90,6 +90,19 @@ sobald der Wert 100 ppm darunter liegt. Wird die Stufe in dieser Zeit von Hand (
 Wochenprogramm) geändert, bleibt diese Änderung bestehen. Liefert kein Sensor einen Wert, bleibt
 die Stufe unverändert. Die Regelung läuft in Home Assistant, nicht in der Anlage.
 
+## Wärme und COP
+
+Die Anlage meldet keine Wärmemenge. Die Integration rechnet sie aus den Temperaturen von Frischluft (T3), nach dem Wärmetauscher (T12) und Zuluft (T1) sowie der Luftmenge der laufenden Lüfterstufe. Das ergibt je Messung:
+
+- **Wärmeleistung Wärmetauscher** und **Wärmeleistung Wärmepumpe** in W sowie der **Anteil des Wärmetauschers** in %
+- **Wärme heute** von Wärmetauscher und Wärmepumpe in kWh (bleibt über einen Neustart erhalten)
+- **COP Gesamtgerät** (nur solange der Verdichter läuft) und **COP Gesamtgerät heute**
+- **Wärmepreis heute** in ct je kWh Wärme, mit dem eingestellten Strompreis
+
+Die Luftmenge je Stufe steht im Einregulierungsprotokoll des Installateurs. Trage sie unter Einstellungen → Lüftung im Dashboard (oder als Zahlen „Luftmenge Stufe 1–4“) ein; bis dahin gelten Schätzwerte von 150, 200, 250 und 300 m³/h, und alle Leistungen und der COP sind entsprechend ungenau.
+
+Die Anlage hat keinen eigenen Zähler für den Verdichter. Der COP bezieht sich deshalb auf die Stromaufnahme des ganzen Geräts einschließlich Ventilatoren, wie der „COP Gesamt-Unit“ im Datenblatt. Die Werte erscheinen im Dashboard auf dem Reiter Energie. Die Anlage rechnet außerdem selbst JAZ-Werte (Jahresarbeitszahl); diese Sensoren sind standardmäßig deaktiviert.
+
 ## Automations-Vorlagen (Blueprints)
 
 Zum Importieren über *Dashboard → Einstellungen → Automationen* oder direkt hier:
