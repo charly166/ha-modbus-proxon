@@ -351,13 +351,13 @@
       type: "proxon-room-card",
       name: "Proxon Karte (detailliert)",
       description: "Ist-/Soll-Temperatur, PTC-Heizelement mit Status, Bedienteil-Sperre",
-      preview: false,
+      preview: true,
     },
     {
       type: "proxon-room-card-slim",
       name: "Proxon Karte (kompakt)",
       description: "Ist-/Soll-Temperatur und PTC-Heizelement in einer Zeile",
-      preview: false,
+      preview: true,
     }
   );
   console.info(`%c PROXON-ROOM-CARD %c v${VERSION}`, "color:white;background:#b71c1c", "");
