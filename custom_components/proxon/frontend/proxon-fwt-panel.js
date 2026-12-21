@@ -25,6 +25,7 @@
     ["boost_45", "mdi:shower-head", "Duschen", 45],
     ["boost", "mdi:account-group", "Besuch", 60],
   ];
+  const HOLD_MS = 5 * 60 * 1000; // how long the last good value of a flickering sensor stays on the start page
   const VENT_CONTROLS = [["level", "Lüftungsstufe"], ["mode", "Betriebsart"], ["boost", "Intensivlüftung"]];
   const AIR_VALUES = [["abluft", "Abluft"], ["frischluft", "Frischluft"], ["t12", "Vor dem Verflüssiger (T12)"], ["zuluft", "Zuluft"], ["fortluft", "Fortluft"]];
 
@@ -815,7 +816,13 @@
     _updateStatus() {
       const frisch = num(this._role("frischluft"));
       this._set("#c-out b", this._deg(frisch));
-      this._set("#c-op b", this._stateText(this._role("betrieb")));
+      // a short gap in the unit's answer must not read "nicht verfügbar": keep the last value for a few minutes
+      const op = this._role("betrieb");
+      if (op && op.state !== "unavailable" && op.state !== "unknown") {
+        this._opLast = { text: this._stateText(op), at: Date.now() };
+      }
+      const opHeld = this._opLast && Date.now() - this._opLast.at < HOLD_MS;
+      this._set("#c-op b", this._opLast && (opHeld || (op && op.state !== "unavailable" && op.state !== "unknown")) ? this._opLast.text : op ? "keine Daten" : "–");
       const fault = num(this._role("stoerung"));
       const filter = this._role("filter");
       const bad = (fault !== null && fault !== 0) || (filter && filter.state === "on");
