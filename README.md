@@ -103,6 +103,19 @@ Die Luftmenge je Stufe steht im Einregulierungsprotokoll des Installateurs. Trag
 
 Die Anlage hat keinen eigenen Zähler für den Verdichter. Der COP bezieht sich deshalb auf die Stromaufnahme des ganzen Geräts einschließlich Ventilatoren, wie der „COP Gesamt-Unit“ im Datenblatt. Die Werte erscheinen im Dashboard auf dem Reiter Energie. Die Anlage rechnet außerdem selbst JAZ-Werte (Jahresarbeitszahl); diese Sensoren sind standardmäßig deaktiviert.
 
+## Schnell lüften
+
+Auf der Seite „Zuhause“ stehen vier Knöpfe: Stoßlüften (15 Min.), Kochen (30 Min.), Duschen (45 Min.) und Besuch (60 Min.). Ein Tipp startet die Intensivlüftung, ein zweiter Tipp auf den laufenden Knopf beendet sie. Nach der Zeit stellt das Gerät von selbst zurück. Die Knöpfe schalten die vorhandenen Intensivlüftungs-Schalter.
+
+## Außenfühler-Check
+
+Die Integration vergleicht die Frischlufttemperatur des Geräts mit einer Wetter-Entität. Der Sensor „Außenfühler prüfen“ geht an, wenn
+
+- der Fühler einen unmöglichen Wert meldet (zum Beispiel -30 °C, wenn er nicht angeschlossen ist), oder
+- die Abweichung zum Wetterdienst länger als 30 Minuten über 8 K liegt.
+
+Dann erscheint auf der Seite „Zuhause“ der Hinweis „Außenfühler prüfen“. Der Sensor „Außenfühler Abweichung“ zeigt die Differenz in K. Welche Wetter-Entität gilt, stellst du unter Einstellungen → Geräte & Dienste → Proxon → Konfigurieren ein. Ohne Auswahl nimmt die Integration die erste Wetter-Entität. Direkte Sonne auf den Fühler kann kurz zu einer Abweichung führen, deshalb die 30 Minuten Wartezeit.
+
 ## Automations-Vorlagen (Blueprints)
 
 Zum Importieren über *Dashboard → Einstellungen → Automationen* oder direkt hier:

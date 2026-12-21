@@ -111,6 +111,10 @@ CENTRAL_KEYS: dict[str, str] = {
     "airflow_2": "proxon_luftmenge_stufe_2",
     "airflow_3": "proxon_luftmenge_stufe_3",
     "airflow_4": "proxon_luftmenge_stufe_4",
+    "outdoor_check": "proxon_aussenfuehler_auffaellig",
+    "boost_15": "proxon_intensivlueftung_15_min",
+    "boost_30": "proxon_intensivlueftung_30_min",
+    "boost_45": "proxon_intensivlueftung_45_min",
 }
 
 ZONE_KEYS: dict[str, str] = {

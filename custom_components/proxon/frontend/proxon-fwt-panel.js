@@ -18,6 +18,13 @@
   const COLD_WATER = 10; // °C mixed in at the shower
 
   const TABS = [["home", "Zuhause"], ["energy", "Energie"], ["settings", "Einstellungen"]];
+  // quick actions: [role of the switch, icon, label, minutes] - the unit counts the time down itself
+  const QUICK_ACTIONS = [
+    ["boost_15", "mdi:weather-windy", "Stoßlüften", 15],
+    ["boost_30", "mdi:pot-steam", "Kochen", 30],
+    ["boost_45", "mdi:shower-head", "Duschen", 45],
+    ["boost", "mdi:account-group", "Besuch", 60],
+  ];
   const VENT_CONTROLS = [["level", "Lüftungsstufe"], ["mode", "Betriebsart"], ["boost", "Intensivlüftung"]];
   const AIR_VALUES = [["abluft", "Abluft"], ["frischluft", "Frischluft"], ["t12", "Vor dem Verflüssiger (T12)"], ["zuluft", "Zuluft"], ["fortluft", "Fortluft"]];
 
@@ -132,6 +139,20 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
     .chip.bad .dot { background: var(--bad); }
     .chip.hidden { display: none; }
+    .chip.warn { border-color: var(--bad); }
+    .chip.warn .k { color: var(--bad); }
+    .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -8px 0 18px; }
+    .quick .qk { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+      margin-right: 4px; }
+    .qa { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font: inherit;
+      font-size: 13px; color: var(--text); cursor: pointer; background: var(--chip); border: 1px solid var(--line);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .qa:hover { background: var(--btn-hover); }
+    .qa b { font-weight: 600; }
+    .qa .m { color: var(--muted); }
+    .qa.on { border-color: var(--ok); background: var(--btn-hover); }
+    .qa:disabled { opacity: .5; cursor: default; }
+    .quick.hidden { display: none; }
     .grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
     @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     .card { position: relative; border-radius: 28px; padding: 18px 20px; box-sizing: border-box;
@@ -434,6 +455,14 @@
             <span class="chip" id="c-state"><span class="dot"></span><b>–</b></span>
             <span class="chip hidden" id="c-boost"><span class="k">Intensivlüftung</span><b>–</b></span>
             <span class="chip hidden" id="c-cool"><span class="k">Kühlung</span><b>freigegeben</b></span>
+            <span class="chip warn hidden" id="c-outcheck"><span class="k">Außenfühler</span><b>prüfen</b></span>
+          </div>
+          <div class="quick hidden" id="quick">
+            <span class="qk">Schnell lüften</span>
+            ${QUICK_ACTIONS.map(
+              ([role, icon, label, min]) =>
+                `<button class="qa hidden" data-qa="${role}" title="${label}, ${min} Min. Intensivlüftung"><ha-icon icon="${icon}" style="--mdc-icon-size:18px"></ha-icon><b>${label}</b><span class="m">${min} Min.</span></button>`
+            ).join("")}
           </div>
           <div class="grid">
             <div class="card" id="unit">
@@ -668,6 +697,11 @@
 
     _wire() {
       const root = this.shadowRoot;
+      root.getElementById("quick").addEventListener("click", (e) => {
+        const btn = e.composedPath().find((el) => el.dataset && el.dataset.qa);
+        const id = btn && this._id(btn.dataset.qa);
+        if (id) this._call("switch", "toggle", { entity_id: id });
+      });
       root.getElementById("u-boost").addEventListener("click", () => {
         const id = this._id("boost");
         if (id) this._call("switch", "toggle", { entity_id: id });
@@ -795,6 +829,25 @@
       const boostOn = boost && boost.state === "on";
       this._$("#c-boost").classList.toggle("hidden", !boostOn);
       if (boostOn) this._set("#c-boost b", left ? `noch ${left} Min.` : "läuft");
+      const quick = this._$("#quick");
+      let any = false;
+      quick.querySelectorAll(".qa").forEach((btn) => {
+        const st = this._role(btn.dataset.qa);
+        btn.classList.toggle("hidden", !st);
+        any = any || !!st;
+        btn.classList.toggle("on", !!st && st.state === "on");
+        btn.disabled = !st || st.state === "unavailable";
+      });
+      quick.classList.toggle("hidden", !any);
+      const check = this._role("outdoor_check");
+      this._$("#c-outcheck").classList.toggle("hidden", !(check && check.state === "on"));
+      if (check && check.state === "on") {
+        const a = check.attributes || {};
+        this._$("#c-outcheck").title =
+          a.grund === "implausibel"
+            ? "Der Außenfühler meldet einen unmöglichen Wert (nicht angeschlossen oder defekt?)"
+            : `Außenfühler ${this._fmt(a.frischluft)}° gegen Wetterdienst ${this._fmt(a.wetterdienst)}° (${a.wetter_entitaet || ""})`;
+      }
       const cool = this._role("kuehlung");
       this._$("#c-cool").classList.toggle("hidden", !(cool && cool.state === "on"));
     }

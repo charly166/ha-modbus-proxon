@@ -69,6 +69,7 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[ProxonBinarySensorEntityDescription, ...] = (
 )
 
 
+from .aussenfuehler_entities import aussenfuehler_entities
 from .filter import FILTER_REMINDER_DESCRIPTION, ProxonFilterReminderBinarySensor
 from .heizelement_status import heizelement_status_entities
 from .heizelemente_global import heizelemente_global_binary_sensors
@@ -83,5 +84,6 @@ async def async_setup_entry(
     coordinator = entry.runtime_data.coordinator
     entities = [ProxonBinarySensor(coordinator, d) for d in BINARY_SENSOR_DESCRIPTIONS]
     entities.extend([ProxonFilterReminderBinarySensor(coordinator, FILTER_REMINDER_DESCRIPTION), *(cls(coordinator, d) for cls, d in STATUS_BINARY_ENTITIES), *heizelement_status_entities(coordinator, entry.runtime_data.zones), *tastensperre_binary_sensors(coordinator, entry), *heizelemente_global_binary_sensors(coordinator, entry)])
+    entities.extend(aussenfuehler_entities(coordinator)[0])
     async_add_entities(entities)
 

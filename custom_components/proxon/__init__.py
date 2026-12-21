@@ -17,6 +17,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import slugify as ha_slugify
 from modbus_connection import ModbusTcpParams
 
+from .aussenfuehler_entities import AussenfuehlerPruefung
 from .waerme_entities import WaermeRechner
 from .const import CONF_SLAVE, CONF_ZONE_COUNT, DOMAIN, PLATFORMS
 from .coordinator import (
@@ -91,6 +92,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ProxonConfigEntry) -> bo
 
     entry.runtime_data.waerme = WaermeRechner(hass, coordinator)
     await entry.runtime_data.waerme.async_start()
+    entry.runtime_data.aussenfuehler = AussenfuehlerPruefung(hass, coordinator)
+    await entry.runtime_data.aussenfuehler.async_start()
 
     @callback
     def _reload_if_write_level_crossed() -> None:

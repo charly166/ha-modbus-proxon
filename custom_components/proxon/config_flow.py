@@ -31,6 +31,7 @@ from homeassistant.helpers.selector import (
 )
 from modbus_connection import ModbusTcpParams
 
+from .aussenfuehler import CONF_WEATHER
 from .co2_regelung import CONF_CO2_SENSORS, SENSOR_KEY
 
 from .const import (
@@ -345,7 +346,10 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             # an emptied entity field is missing from the input and must not keep the old choice
-            return self.async_create_entry(data={**self.config_entry.options, CONF_CO2_SENSORS: [], **user_input})
+            data = {**self.config_entry.options, CONF_CO2_SENSORS: [], **user_input}
+            if CONF_WEATHER not in user_input:
+                data.pop(CONF_WEATHER, None)
+            return self.async_create_entry(data=data)
         own = er.async_get(self.hass).async_get_entity_id("sensor", DOMAIN, SENSOR_KEY)
         schema = vol.Schema(
             {
@@ -364,6 +368,10 @@ class ProxonOptionsFlow(OptionsFlowWithReload):
                         exclude_entities=[own] if own else [],
                     )
                 ),
+                vol.Optional(
+                    CONF_WEATHER,
+                    description={"suggested_value": self.config_entry.options.get(CONF_WEATHER)},
+                ): EntitySelector(EntitySelectorConfig(domain="weather")),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

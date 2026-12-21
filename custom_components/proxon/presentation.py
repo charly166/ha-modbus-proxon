@@ -121,6 +121,8 @@ LOOKS: dict[str, Look] = {
     "proxon_letzter_schreibfehler": _l(DIAGNOSE, "mdi:alert-octagon-outline"),
     "proxon_energie_total": _l(None, "mdi:lightning-bolt"),
     "proxon_luftmenge": _l(SENSOR, "mdi:weather-windy"),
+    "proxon_aussenfuehler_auffaellig": _l(DIAGNOSE, "mdi:thermometer-alert"),
+    "proxon_aussenfuehler_abweichung": _l(DIAGNOSE, "mdi:thermometer-lines"),
     "proxon_waermeleistung_tauscher": _l(SENSOR, "mdi:heat-wave"),
     "proxon_waermeleistung_waermepumpe": _l(SENSOR, "mdi:heat-pump"),
     "proxon_anteil_waermetauscher": _l(SENSOR, "mdi:percent-outline"),
