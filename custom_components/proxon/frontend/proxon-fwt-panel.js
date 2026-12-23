@@ -957,7 +957,7 @@
       this._set("#bp-t", bpText ? `Bypass ${bpText}` : "Bypass");
       this._$("#bp").style.stroke = bpText === "offen" ? "var(--ok)" : off;
       const days = num(this._role("filter_left"));
-      pill("p-filter", days === null ? null : days > 0 ? `noch ${this._fmt(days, 0)} Tage` : "wechseln");
+      pill("p-filter", days === null ? null : days > 0 ? `noch ${this._fmt(days, 0)} ${Math.round(days) === 1 ? "Tag" : "Tage"}` : "wechseln");
 
       const level = num(this._role("level"));
       this._set("#dv-level", level === null ? "–" : `Stufe ${level}`);
