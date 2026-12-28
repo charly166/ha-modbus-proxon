@@ -90,6 +90,12 @@ sobald der Wert 100 ppm darunter liegt. Wird die Stufe in dieser Zeit von Hand (
 Wochenprogramm) geändert, bleibt diese Änderung bestehen. Liefert kein Sensor einen Wert, bleibt
 die Stufe unverändert. Die Regelung läuft in Home Assistant, nicht in der Anlage.
 
+**ECO Komfort:** In dieser Betriebsart wählt die Anlage die Lüfterstufe selbst und übergeht eine
+eingestellte Stufe. Die Regelung startet dann stattdessen die Intensivlüftung (immer Stufe 4,
+unabhängig von der gewählten Stufe) und beendet sie, sobald der Wert 100 ppm unter dem Grenzwert
+liegt. Läuft die Zeit (30 Minuten) vorher ab, startet sie neu. Schaltest du die Intensivlüftung von
+Hand aus, startet die Regelung sie erst wieder, nachdem der Wert einmal gefallen ist.
+
 ## Wärme und COP
 
 Die Berechnung stammt in großen Teilen aus [Proxon Control](https://github.com/Olf1337/ha-proxon-control) von Olf1337 (MIT-Lizenz), siehe [Dank](#dank-und-fremder-code).
