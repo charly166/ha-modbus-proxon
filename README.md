@@ -92,6 +92,8 @@ die Stufe unverändert. Die Regelung läuft in Home Assistant, nicht in der Anla
 
 ## Wärme und COP
 
+Die Berechnung stammt in großen Teilen aus [Proxon Control](https://github.com/Olf1337/ha-proxon-control) von Olf1337 (MIT-Lizenz), siehe [Dank](#dank-und-fremder-code).
+
 Die Anlage meldet keine Wärmemenge. Die Integration rechnet sie aus den Temperaturen von Frischluft (T3), nach dem Wärmetauscher (T12) und Zuluft (T1) sowie der Luftmenge der laufenden Lüfterstufe. Das ergibt je Messung:
 
 - **Wärmeleistung Wärmetauscher** und **Wärmeleistung Wärmepumpe** in W sowie der **Anteil des Wärmetauschers** in %
@@ -138,6 +140,10 @@ Dieses Repo enthält daher `custom_components/proxon/brand/` mit `icon.png`/`ico
 (Querformat) - Home Assistant zeigt diese automatisch in der Integrationssuche, unter
 Einstellungen → Geräte & Dienste und auf der Geräteseite an, sobald die Integration
 installiert ist. Kein zusätzlicher Schritt nötig.
+
+## Dank und fremder Code
+
+Die Berechnung von Wärme und COP (`waerme.py`) ist in großen Teilen aus `heat.py` von [Proxon Control](https://github.com/Olf1337/ha-proxon-control) von Olf1337 übernommen und angepasst. Copyright (c) 2026 Florian Eisenberg, MIT-Lizenz; den vollständigen Hinweis findest du in [THIRD_PARTY_NOTICES.md](custom_components/proxon/THIRD_PARTY_NOTICES.md). Auch Ideen für das Dashboard kamen von dort. Vielen Dank!
 
 ## Installation (HACS)
 
